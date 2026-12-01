@@ -23,7 +23,6 @@ if (isSsg)
         new StaticResourcesInfoProvider(
         [
             new BinResource("/favicon.ico") { OptimizationType = OptimizationType.None },
-            new CssResource("/reset.css"),
             new CssResource("/site.css"),
             new CssResource($"/{AppConstants.AssemblyName}.styles.css"),
             new JsResource("/vendor/alpinejs/dist/cdn.min.js") { OptimizationType = OptimizationType.None },

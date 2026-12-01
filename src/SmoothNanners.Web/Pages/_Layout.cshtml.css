@@ -1,9 +1,3 @@
-#root {
-    display: flex;
-    flex-direction: column;
-    min-block-size: 100dvh;
-}
-
 header {
     background-color: var(--rust);
     color: var(--cream);

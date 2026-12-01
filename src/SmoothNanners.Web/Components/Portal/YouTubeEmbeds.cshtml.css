@@ -28,7 +28,7 @@ h3 ::deep svg {
 
 .youtube-thumbnail {
     position: relative;
-    overflow: hidden;
+    overflow: clip;
     border: 2px solid var(--accent);
     border-radius: 1rem;
     background-color: var(--espresso-raised);
@@ -63,7 +63,7 @@ h3 ::deep svg {
         }
     }
 
-    /* overflow: hidden clips the play link's own focus ring, so the thumbnail draws it instead. */
+    /* overflow: clip clips the play link's own focus ring, so the thumbnail draws it instead. */
     &:has(> a:focus-visible) {
         outline: 3px solid var(--cream);
         outline-offset: 3px;

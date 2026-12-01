@@ -25,7 +25,10 @@
                 aria-label="Play YouTube video"
                 target="_blank"
                 rel="external noreferrer"
+                x-bind:role="'button'"
                 x-on:click.prevent="currentId = '@videoId'"
+                x-on:keydown.space.prevent=""
+                x-on:keyup.space="currentId = '@videoId'"
             >
                 <svg viewBox="0 0 64 64" aria-hidden="true">
                     <circle cx="32" cy="32" r="32"/>

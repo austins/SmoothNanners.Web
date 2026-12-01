@@ -24,6 +24,13 @@ h1 {
     .letter {
         animation: smooth-out 1100ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards;
         animation-delay: calc(150ms + var(--i) * 60ms);
+
+        /* Literal time in @supports avoids var() always-true parsing. */
+        @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+            & {
+                animation-delay: calc(150ms + (sibling-index() - 1) * 60ms);
+            }
+        }
     }
 }
 

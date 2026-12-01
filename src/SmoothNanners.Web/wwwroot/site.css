@@ -1,3 +1,35 @@
+@layer reset {
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    *:not(dialog) {
+        margin: 0;
+    }
+
+    body {
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    img, picture, video, canvas, svg {
+        display: block;
+        max-inline-size: 100%;
+    }
+
+    p, h1, h2, h3, h4, h5, h6 {
+        overflow-wrap: break-word;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        text-wrap: balance;
+    }
+}
+
 /* Document-level styles. Razor CSS isolation doesn't scope <html> or <body>, so they live here. */
 @font-face {
     font-family: "Recursive";
@@ -24,8 +56,12 @@
 }
 
 body {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100dvh;
     font-family: "Recursive", ui-rounded, system-ui, sans-serif;
     font-size: 1.125rem;
+    font-size-adjust: from-font;
     font-variation-settings: "CASL" 0.5;
     color: var(--cream);
 }
@@ -41,8 +77,8 @@ body {
     outline-offset: 3px;
 }
 
-/* Text for assistive technology only. */
-.visually-hidden {
+/* Text for assistive technology only; focusable elements reveal themselves on focus/active. */
+.visually-hidden:where(:not(:focus-within, :active)) {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;

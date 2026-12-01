@@ -57,6 +57,16 @@ public sealed partial class IndexTests(TestFixture fixture) : TestBase(fixture)
     }
 
     [Fact]
+    public async Task Index_Meta_Color_Scheme_Is_Dark()
+    {
+        var page = await CreatePageAsync();
+        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+
+        var colorScheme = await page.Locator("meta[name=\"color-scheme\"]").GetAttributeAsync("content");
+        colorScheme.Should().Be("dark");
+    }
+
+    [Fact]
     public async Task Index_Bio_Section_Renders()
     {
         var page = await CreatePageAsync();
@@ -163,6 +173,25 @@ public sealed partial class IndexTests(TestFixture fixture) : TestBase(fixture)
 
         var playButtons = page.Locator(".youtube-thumbnail a[aria-label=\"Play YouTube video\"]");
         (await playButtons.CountAsync()).Should().Be(2);
+        (await playButtons.Nth(0).GetAttributeAsync("role")).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Index_YouTube_Embeds_With_JS_Space_Activates_Button_Role()
+    {
+        var page = await CreatePageAsync();
+        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+
+        var firstPlayButton = page.Locator(".youtube-thumbnail a[aria-label=\"Play YouTube video\"]").Nth(0);
+        (await firstPlayButton.GetAttributeAsync("role")).Should().Be("button");
+
+        await firstPlayButton.FocusAsync();
+        await page.Keyboard.PressAsync("Space");
+
+        var iframe = page.Locator(".youtube-embeds iframe");
+        await iframe.WaitForAsync();
+        (await iframe.CountAsync()).Should().Be(1);
     }
 
     [Fact]

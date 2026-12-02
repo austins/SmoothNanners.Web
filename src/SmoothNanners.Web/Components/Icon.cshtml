@@ -3,9 +3,10 @@
     var attributes = Model.SvgIcon.Attributes.ToDictionary();
     attributes["width"] = "1em";
     attributes["height"] = "1em";
+
+    var svgAttributes = string.Join(' ', attributes.Select(x => $"{x.Key}=\"{Html.Encode(x.Value)}\""));
 }
 
-<svg aria-hidden="true"
-     @(Html.Raw(string.Join(' ', attributes.Select(x => $"{x.Key}=\"{Html.Encode(x.Value)}\""))))>
+<svg aria-hidden="true" @Html.Raw(svgAttributes)>
     @Html.Raw(Model.SvgIcon.Content)
 </svg>

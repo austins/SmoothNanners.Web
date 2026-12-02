@@ -5,6 +5,7 @@
     attributes["height"] = "1em";
 }
 
-<svg @(Html.Raw(string.Join(' ', attributes.Select(x => $"{x.Key}=\"{x.Value}\"")))) aria-hidden="true">
+<svg aria-hidden="true"
+     @(Html.Raw(string.Join(' ', attributes.Select(x => $"{x.Key}=\"{Html.Encode(x.Value)}\""))))>
     @Html.Raw(Model.SvgIcon.Content)
 </svg>

@@ -5,6 +5,9 @@ using TechGems.StaticComponents;
 
 namespace SmoothNanners.Web.Components.Portal;
 
+/// <summary>
+/// Renders a themed card containing a heading, a list of links, and optional extra content.
+/// </summary>
 public sealed class PortalCard : StaticComponent
 {
     /// <summary>
@@ -14,10 +17,19 @@ public sealed class PortalCard : StaticComponent
 
     private const string CurrentItemKey = "PortalCard.Current";
 
+    /// <summary>
+    /// Gets or sets the decorative icon displayed beside the card heading.
+    /// </summary>
     public SvgIcon HeadingIcon { get; set; } = null!;
 
+    /// <summary>
+    /// Gets or sets the card heading text.
+    /// </summary>
     public string HeadingText { get; set; } = null!;
 
+    /// <summary>
+    /// Gets or sets the card's accent colour.
+    /// </summary>
     public PortalCardAccent Accent { get; set; }
 
     /// <summary>
@@ -32,6 +44,12 @@ public sealed class PortalCard : StaticComponent
         return (viewContext.HttpContext.Items[CurrentItemKey] as PortalCard)?.HeadingText;
     }
 
+    /// <summary>
+    /// Renders the card while making its heading available to child components.
+    /// </summary>
+    /// <param name="context">The context for the current tag helper.</param>
+    /// <param name="output">The output containing the rendered card.</param>
+    /// <returns>A task representing the asynchronous rendering operation.</returns>
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var items = ViewContext!.HttpContext.Items;
@@ -41,10 +59,28 @@ public sealed class PortalCard : StaticComponent
     }
 }
 
+/// <summary>
+/// Defines the available accent colours for portal cards.
+/// </summary>
 public enum PortalCardAccent
 {
+    /// <summary>
+    /// The tangerine accent.
+    /// </summary>
     Tangerine,
+
+    /// <summary>
+    /// The purple accent.
+    /// </summary>
     Purple,
+
+    /// <summary>
+    /// The yellow accent.
+    /// </summary>
     Yellow,
+
+    /// <summary>
+    /// The cyan accent.
+    /// </summary>
     Cyan
 }

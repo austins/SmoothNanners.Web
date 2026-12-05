@@ -5,17 +5,33 @@ using Microsoft.Testing.Platform.Services;
 
 namespace SmoothNanners.Web.Tests.E2E;
 
+/// <summary>
+/// Manages the application host and Playwright browser shared by end-to-end tests.
+/// </summary>
 public sealed class TestFixture : IAsyncLifetime
 {
     private AppFactory? _appFactory;
     private IPlaywright? _playwright;
 
+    /// <summary>
+    /// Gets the test application's base address, or <see langword="null"/> before initialization.
+    /// </summary>
     public Uri? BaseAddress { get; private set; }
 
+    /// <summary>
+    /// Gets the application's link generator, or <see langword="null"/> before initialization.
+    /// </summary>
     public LinkGenerator? LinkGenerator { get; private set; }
 
+    /// <summary>
+    /// Gets the shared Playwright browser, or <see langword="null"/> before initialization.
+    /// </summary>
     public IBrowser? Browser { get; private set; }
 
+    /// <summary>
+    /// Installs the configured browser and initializes the application host and browser resources.
+    /// </summary>
+    /// <returns>A value task representing the asynchronous initialization operation.</returns>
     public async ValueTask InitializeAsync()
     {
         var exitCode = Microsoft.Playwright.Program.Main(["install", PlaywrightSettingsProvider.BrowserName]);
@@ -34,6 +50,10 @@ public sealed class TestFixture : IAsyncLifetime
         Browser = await _playwright[PlaywrightSettingsProvider.BrowserName].LaunchAsync();
     }
 
+    /// <summary>
+    /// Releases the browser, Playwright, and application host resources.
+    /// </summary>
+    /// <returns>A value task representing the asynchronous disposal operation.</returns>
     public async ValueTask DisposeAsync()
     {
         if (Browser is not null)
@@ -50,6 +70,9 @@ public sealed class TestFixture : IAsyncLifetime
     }
 }
 
+/// <summary>
+/// Groups end-to-end tests that share a <see cref="TestFixture"/>.
+/// </summary>
 [CollectionDefinition(nameof(TestCollection))]
 #pragma warning disable CA1711
 public sealed class TestCollection : ICollectionFixture<TestFixture>;

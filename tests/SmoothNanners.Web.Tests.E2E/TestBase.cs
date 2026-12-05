@@ -24,7 +24,7 @@ public abstract class TestBase
             new BrowserNewPageOptions
             {
                 BaseURL = _fixture.BaseAddress!.AbsoluteUri,
-                JavaScriptEnabled = isJsEnabled
+                JavaScriptEnabled = isJsEnabled,
             });
     }
 }

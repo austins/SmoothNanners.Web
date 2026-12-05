@@ -10,6 +10,12 @@ public sealed class TestFixture : IAsyncLifetime
     private AppFactory? _appFactory;
     private IPlaywright? _playwright;
 
+    public Uri? BaseAddress { get; private set; }
+
+    public LinkGenerator? LinkGenerator { get; private set; }
+
+    public IBrowser? Browser { get; private set; }
+
     public async ValueTask InitializeAsync()
     {
         var exitCode = Microsoft.Playwright.Program.Main(["install", PlaywrightSettingsProvider.BrowserName]);
@@ -27,12 +33,6 @@ public sealed class TestFixture : IAsyncLifetime
         LinkGenerator = _appFactory.Services.GetRequiredService<LinkGenerator>();
         Browser = await _playwright[PlaywrightSettingsProvider.BrowserName].LaunchAsync();
     }
-
-    public Uri? BaseAddress { get; private set; }
-
-    public LinkGenerator? LinkGenerator { get; private set; }
-
-    public IBrowser? Browser { get; private set; }
 
     public async ValueTask DisposeAsync()
     {

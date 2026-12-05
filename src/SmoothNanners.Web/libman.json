@@ -5,7 +5,7 @@
     "defaultProvider": "jsdelivr",
     "libraries": [
         {
-            "library": "alpinejs@3.17.5",
+            "library": "alpinejs@3.17.6",
             "files": [
                 "dist/cdn.min.js"
             ],

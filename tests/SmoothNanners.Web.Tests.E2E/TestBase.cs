@@ -7,9 +7,10 @@ namespace SmoothNanners.Web.Tests.E2E;
 /// Provides shared routing and browser-page helpers for end-to-end tests.
 /// </summary>
 [Collection(nameof(TestCollection))]
-public abstract class TestBase
+public abstract class TestBase : IAsyncDisposable
 {
     private readonly TestFixture _fixture;
+    private readonly List<IPage> _pages = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TestBase"/> class.
@@ -18,6 +19,30 @@ public abstract class TestBase
     protected TestBase(TestFixture fixture)
     {
         _fixture = fixture;
+    }
+
+    /// <summary>
+    /// Releases the browser contexts created during the test.
+    /// </summary>
+    /// <returns>A value task representing the asynchronous disposal operation.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        await DisposeAsyncCore();
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Closes the browser contexts for all tracked pages.
+    /// </summary>
+    /// <returns>A value task representing the asynchronous disposal operation.</returns>
+    protected virtual async ValueTask DisposeAsyncCore()
+    {
+        foreach (var page in _pages)
+        {
+            await page.Context.CloseAsync();
+        }
+
+        _pages.Clear();
     }
 
     /// <summary>
@@ -35,13 +60,17 @@ public abstract class TestBase
     /// </summary>
     /// <param name="isJsEnabled">Whether JavaScript is enabled for the page.</param>
     /// <returns>A task containing the newly created browser page.</returns>
-    protected Task<IPage> CreatePageAsync(bool isJsEnabled = true)
+    protected async Task<IPage> CreatePageAsync(bool isJsEnabled = true)
     {
-        return _fixture.Browser!.NewPageAsync(
+        var page = await _fixture.Browser!.NewPageAsync(
             new BrowserNewPageOptions
             {
                 BaseURL = _fixture.BaseAddress!.AbsoluteUri,
                 JavaScriptEnabled = isJsEnabled,
             });
+
+        _pages.Add(page);
+
+        return page;
     }
 }

@@ -40,14 +40,22 @@ public sealed class TestFixture : IAsyncLifetime
             throw new InvalidOperationException($"Failed to install Playwright browser. Exit code: {exitCode}");
         }
 
+        try
+        {
 #pragma warning disable IDISP003
-        _appFactory = new AppFactory();
-        _playwright = await Playwright.CreateAsync();
+            _appFactory = new AppFactory();
+            _playwright = await Playwright.CreateAsync();
 #pragma warning restore IDISP003
 
-        BaseAddress = _appFactory.ClientOptions.BaseAddress;
-        LinkGenerator = _appFactory.Services.GetRequiredService<LinkGenerator>();
-        Browser = await _playwright[PlaywrightSettingsProvider.BrowserName].LaunchAsync();
+            BaseAddress = _appFactory.ClientOptions.BaseAddress;
+            LinkGenerator = _appFactory.Services.GetRequiredService<LinkGenerator>();
+            Browser = await _playwright[PlaywrightSettingsProvider.BrowserName].LaunchAsync();
+        }
+        catch
+        {
+            await DisposeAsync();
+            throw;
+        }
     }
 
     /// <summary>
@@ -59,14 +67,20 @@ public sealed class TestFixture : IAsyncLifetime
         if (Browser is not null)
         {
             await Browser.DisposeAsync();
+            Browser = null;
         }
 
         _playwright?.Dispose();
+        _playwright = null;
 
         if (_appFactory is not null)
         {
             await _appFactory.DisposeAsync();
+            _appFactory = null;
         }
+
+        BaseAddress = null;
+        LinkGenerator = null;
     }
 }
 

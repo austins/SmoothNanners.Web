@@ -112,6 +112,4 @@ dotnet_diagnostic.CA1716.severity = none
 dotnet_diagnostic.S1075.severity = none
 dotnet_diagnostic.CA1873.severity = none
 stylecop.documentation.documentInternalElements = false
-stylecop.documentation.documentPrivateElements = false
-stylecop.documentation.documentInterfaces = false
-stylecop.documentation.documentPrivateFields = false
+stylecop.documentation.documentInterfaces = exposed

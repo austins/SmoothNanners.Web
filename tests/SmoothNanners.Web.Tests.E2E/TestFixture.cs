@@ -88,6 +88,6 @@ public sealed class TestFixture : IAsyncLifetime
 /// Groups end-to-end tests that share a <see cref="TestFixture"/>.
 /// </summary>
 [CollectionDefinition(nameof(TestCollection))]
-#pragma warning disable CA1711
+#pragma warning disable CA1711 // xUnit collection definitions are named *Collection by convention.
 public sealed class TestCollection : ICollectionFixture<TestFixture>;
 #pragma warning restore CA1711

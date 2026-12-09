@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Http;
-using Microsoft.Playwright;
 using SmoothNanners.Web.Constants;
 
 namespace SmoothNanners.Web.Tests.E2E.Pages;
@@ -17,79 +16,59 @@ internal sealed class NotFoundTests : TestBase
     public async Task NotFound_Title_Is_Error_404()
     {
         await Page.GotoAsync(GetPath(Routes.Pages.NotFound.Get()));
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        var title = await Page.TitleAsync();
-        await Assert.That(title).IsEqualTo($"Error: 404 | {AppConstants.SiteName}");
+        await Expect(Page).ToHaveTitleAsync($"Error: 404 | {AppConstants.SiteName}");
     }
 
     [Test]
     public async Task NotFound_Error_Message_Is_Displayed()
     {
         await Page.GotoAsync(GetPath(Routes.Pages.NotFound.Get()));
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         var heading = Page.Locator("h2");
-        await Assert.That(await heading.CountAsync()).IsEqualTo(1);
-
-        var headingText = await heading.InnerTextAsync();
-        await Assert.That(headingText).IsEqualTo("Error: 404");
+        await Expect(heading).ToHaveCountAsync(1);
+        await Expect(heading).ToHaveTextAsync("Error: 404", new() { UseInnerText = true });
     }
 
     [Test]
     public async Task NotFound_Message_Is_Displayed()
     {
         await Page.GotoAsync(GetPath(Routes.Pages.NotFound.Get()));
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         var message = Page.Locator("p");
-        await Assert.That(await message.CountAsync()).IsEqualTo(1);
-
-        var messageText = await message.InnerTextAsync();
-        await Assert.That(messageText).IsEqualTo("The page you are looking for was not found.");
+        await Expect(message).ToHaveCountAsync(1);
+        await Expect(message).ToHaveTextAsync("The page you are looking for was not found.", new() { UseInnerText = true });
     }
 
     [Test]
     public async Task NotFound_Back_To_Home_Link_Is_Correct()
     {
         await Page.GotoAsync(GetPath(Routes.Pages.NotFound.Get()));
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         var backLink = Page.Locator("a:has-text(\"Back to Home\")");
-        await Assert.That(await backLink.CountAsync()).IsEqualTo(1);
-
-        var href = await backLink.Nth(0).GetAttributeAsync("href");
-        await Assert.That(href).IsEqualTo("/");
-
-        var linkText = await backLink.Nth(0).InnerTextAsync();
-        await Assert.That(linkText).IsEqualTo("Back to Home");
+        await Expect(backLink).ToHaveCountAsync(1);
+        await Expect(backLink).ToHaveAttributeAsync("href", "/");
+        await Expect(backLink).ToHaveTextAsync("Back to Home", new() { UseInnerText = true });
     }
 
     [Test]
     public async Task NotFound_Noindex_Meta_Tag_Is_Present()
     {
         await Page.GotoAsync(GetPath(Routes.Pages.NotFound.Get()));
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         var robots = Page.Locator("meta[name=\"robots\"]");
-        await Assert.That(await robots.CountAsync()).IsEqualTo(1);
-
-        var content = await robots.Nth(0).GetAttributeAsync("content");
-        await Assert.That(content).IsEqualTo("noindex");
+        await Expect(robots).ToHaveCountAsync(1);
+        await Expect(robots).ToHaveAttributeAsync("content", "noindex");
     }
 
     [Test]
     public async Task NotFound_Back_To_Home_Link_Navigates_To_Index()
     {
         await Page.GotoAsync(GetPath(Routes.Pages.NotFound.Get()));
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         var backLink = Page.Locator("a:has-text(\"Back to Home\")");
         await backLink.ClickAsync();
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-
-        var uri = new Uri(Page.Url);
-        await Assert.That(uri.PathAndQuery).IsEqualTo(GetPath(Routes.Pages.Index.Get()));
+        await Expect(Page).ToHaveURLAsync(GetPath(Routes.Pages.Index.Get()));
     }
 
     [Test]
@@ -126,18 +105,13 @@ internal sealed class NotFoundTests : TestBase
     public async Task NotFound_Header_Hierarchy_Is_Correct()
     {
         await Page.GotoAsync(GetPath(Routes.Pages.NotFound.Get()));
-        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
         var h1 = Page.Locator("h1");
-        await Assert.That(await h1.CountAsync()).IsEqualTo(1);
-
-        var h1Text = await h1.Nth(0).InnerTextAsync();
-        await Assert.That(h1Text).IsEqualTo(AppConstants.SiteName);
+        await Expect(h1).ToHaveCountAsync(1);
+        await Expect(h1).ToHaveTextAsync(AppConstants.SiteName, new() { UseInnerText = true });
 
         var h2 = Page.Locator("h2");
-        await Assert.That(await h2.CountAsync()).IsEqualTo(1);
-
-        var h2Text = await h2.Nth(0).InnerTextAsync();
-        await Assert.That(h2Text).IsEqualTo("Error: 404");
+        await Expect(h2).ToHaveCountAsync(1);
+        await Expect(h2).ToHaveTextAsync("Error: 404", new() { UseInnerText = true });
     }
 }

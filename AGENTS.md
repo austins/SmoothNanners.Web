@@ -55,5 +55,5 @@ TUnit E2E tests use TUnit.Playwright and TUnit.AspNetCore and live in `tests/Smo
 
 - Use internal sealed classes that extend `TestBase`. Tests run in parallel with an isolated `Page` per test and a shared Kestrel app.
 - Name tests `Page_Feature_Expectation`. For a no-JS test, include `_No_JS_` in its name and add `[Property(DisableJavaScript, "true")]` below `[Test]`.
-- Await `Assert.That(...)` assertions. Use `AppConstants` when it defines the expected value.
+- Await Playwright `Expect(...)` assertions for browser state and TUnit `Assert.That(...)` assertions for plain values. Use `AppConstants` when it defines the expected value.
 - For APIs that accept cancellation, take a `CancellationToken cancellationToken` as the last test parameter and pass it directly.

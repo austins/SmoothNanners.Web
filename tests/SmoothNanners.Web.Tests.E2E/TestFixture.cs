@@ -1,4 +1,3 @@
-using Microsoft.Playwright;
 using TUnit.Core.Interfaces;
 
 namespace SmoothNanners.Web.Tests.E2E;

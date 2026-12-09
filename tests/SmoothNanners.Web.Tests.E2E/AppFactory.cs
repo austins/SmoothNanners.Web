@@ -24,6 +24,7 @@ public sealed class AppFactory : TestWebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         base.ConfigureWebHost(builder);
+
         builder.UseEnvironment(Environments.Staging);
     }
 }

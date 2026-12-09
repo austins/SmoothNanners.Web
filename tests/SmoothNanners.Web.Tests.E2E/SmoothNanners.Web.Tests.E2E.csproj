@@ -13,4 +13,9 @@
     <ItemGroup>
         <ProjectReference Include="..\..\src\SmoothNanners.Web\SmoothNanners.Web.csproj"/>
     </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="Microsoft.Playwright"/>
+        <Using Include="Microsoft.Playwright.Assertions" Static="true"/>
+    </ItemGroup>
 </Project>

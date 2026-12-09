@@ -5,24 +5,22 @@ using System.Text.RegularExpressions;
 
 namespace SmoothNanners.Web.Tests.E2E.Pages;
 
-public sealed partial class IndexTests(TestFixture fixture) : TestBase(fixture)
+internal sealed partial class IndexTests : TestBase
 {
-    [Fact]
+    [Test]
     public async Task Index_Loads_Success()
     {
-        var page = await CreatePageAsync();
-        var response = await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
-        response!.Status.Should().Be(StatusCodes.Status200OK);
+        var response = await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Assert.That(response!.Status).IsEqualTo(StatusCodes.Status200OK);
     }
 
-    [Fact]
+    [Test]
     public async Task Index_No_Console_Errors()
     {
         var indexPage = GetPath(Routes.Pages.Index.Get());
-        var page = await CreatePageAsync();
 
         var consoleErrors = new List<string>();
-        page.Console += (_, e) =>
+        Page.Console += (_, e) =>
         {
             if (e.Type == "error")
             {
@@ -30,346 +28,331 @@ public sealed partial class IndexTests(TestFixture fixture) : TestBase(fixture)
             }
         };
 
-        await page.GotoAsync(indexPage);
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Page.GotoAsync(indexPage);
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        consoleErrors.Should().BeEmpty();
+        await Assert.That(consoleErrors).IsEmpty();
     }
 
-    [Fact]
+    [Test]
     public async Task Index_Title_Is_Correct()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
-        var title = await page.TitleAsync();
-        title.Should().Be(AppConstants.SiteName);
+        var title = await Page.TitleAsync();
+        await Assert.That(title).IsEqualTo(AppConstants.SiteName);
     }
 
-    [Fact]
+    [Test]
     public async Task Index_Meta_Description_Is_Correct()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
-        var description = await page.Locator("meta[name=\"description\"]").GetAttributeAsync("content");
-        description.Should().Be(AppConstants.SiteDescription);
+        var description = await Page.Locator("meta[name=\"description\"]").GetAttributeAsync("content");
+        await Assert.That(description).IsEqualTo(AppConstants.SiteDescription);
     }
 
-    [Fact]
+    [Test]
     public async Task Index_Meta_Color_Scheme_Is_Dark()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
-        var colorScheme = await page.Locator("meta[name=\"color-scheme\"]").GetAttributeAsync("content");
-        colorScheme.Should().Be("dark");
+        var colorScheme = await Page.Locator("meta[name=\"color-scheme\"]").GetAttributeAsync("content");
+        await Assert.That(colorScheme).IsEqualTo("dark");
     }
 
-    [Fact]
+    [Test]
     public async Task Index_Bio_Section_Renders()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
-        var bio = page.Locator("#bio");
-        (await bio.CountAsync()).Should().Be(1);
+        var bio = Page.Locator("#bio");
+        await Assert.That(await bio.CountAsync()).IsEqualTo(1);
         await bio.Locator("img").WaitForAsync();
     }
 
-    [Fact]
+    [Test]
     public async Task Index_Avatar_Image_Loading_Attributes()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
-        var img = page.Locator("#bio img");
+        var img = Page.Locator("#bio img");
 
         var src = await img.GetAttributeAsync("src");
-        src.Should().Contain("avatar.webp");
-        src.Should().Contain("v=");
+        await Assert.That(src).Contains("avatar.webp");
+        await Assert.That(src).Contains("v=");
 
         var loading = await img.GetAttributeAsync("loading");
-        loading.Should().BeNull();
+        await Assert.That(loading).IsNull();
 
         var decoding = await img.GetAttributeAsync("decoding");
-        decoding.Should().Be("async");
+        await Assert.That(decoding).IsEqualTo("async");
 
         var alt = await img.GetAttributeAsync("alt");
-        alt.Should().Be(AppConstants.SiteName);
+        await Assert.That(alt).IsEqualTo(AppConstants.SiteName);
     }
 
-    [Fact]
+    [Test]
     public async Task Index_Portal_Cards_Render()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        var cards = page.Locator(".portal-card");
-        (await cards.CountAsync()).Should().Be(4);
+        var cards = Page.Locator(".portal-card");
+        await Assert.That(await cards.CountAsync()).IsEqualTo(4);
     }
 
-    [Fact]
+    [Test]
     public async Task Index_Portal_Links_Have_Correct_Attributes()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
-        var links = await page.Locator(".portal-card > ul > li > a").AllAsync();
-        links.Should().NotBeEmpty();
+        var links = await Page.Locator(".portal-card > ul > li > a").AllAsync();
+        await Assert.That(links).IsNotEmpty();
 
         foreach (var link in links)
         {
             var href = await link.GetAttributeAsync("href");
-            href.Should().NotBeNullOrWhiteSpace();
-            (await link.InnerTextAsync()).Should().NotBeNullOrWhiteSpace();
+            await Assert.That(href).IsNotNull().And.Matches(@"\S");
+            await Assert.That(await link.InnerTextAsync()).IsNotNull().And.Matches(@"\S");
 
             var isEmail = href.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase);
-            (await link.GetAttributeAsync("target")).Should().Be(isEmail ? null : "_blank");
-            (await link.GetAttributeAsync("rel")).Should().Be(isEmail ? null : "external noreferrer");
+            await Assert.That(await link.GetAttributeAsync("target")).IsEqualTo(isEmail ? null : "_blank");
+            await Assert.That(await link.GetAttributeAsync("rel")).IsEqualTo(isEmail ? null : "external noreferrer");
         }
 
-        (await page.Locator(".portal-card a[href^=\"mailto:\"]").CountAsync()).Should().Be(1);
+        await Assert.That(await Page.Locator(".portal-card a[href^=\"mailto:\"]").CountAsync()).IsEqualTo(1);
     }
 
-    [Fact]
+    [Test]
     public async Task Index_YouTube_Embeds_With_JS_Shows_Featured_Heading()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        var featuredHeading = page.Locator("h3:has-text(\"Featured\")");
-        (await featuredHeading.CountAsync()).Should().Be(1);
+        var featuredHeading = Page.Locator("h3:has-text(\"Featured\")");
+        await Assert.That(await featuredHeading.CountAsync()).IsEqualTo(1);
 
         var headingText = await featuredHeading.InnerTextAsync();
-        headingText.Should().Contain("Featured");
+        await Assert.That(headingText).Contains("Featured");
     }
 
-    [Fact]
+    [Test]
     public async Task Index_YouTube_Embeds_With_JS_Thumbnails_Display()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        var thumbnails = page.Locator(".youtube-thumbnail");
-        (await thumbnails.CountAsync()).Should().Be(2);
+        var thumbnails = Page.Locator(".youtube-thumbnail");
+        await Assert.That(await thumbnails.CountAsync()).IsEqualTo(2);
     }
 
-    [Fact]
+    [Test]
+    [Property(DisableJavaScript, "true")]
     public async Task Index_YouTube_Embeds_No_JS_Thumbnails_Visible_No_Iframes()
     {
-        var page = await CreatePageAsync(false);
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        var thumbnails = page.Locator(".youtube-thumbnail");
-        (await thumbnails.CountAsync()).Should().Be(2);
+        var thumbnails = Page.Locator(".youtube-thumbnail");
+        await Assert.That(await thumbnails.CountAsync()).IsEqualTo(2);
 
-        var iframes = page.Locator(".youtube-embeds iframe");
-        (await iframes.CountAsync()).Should().Be(0);
+        var iframes = Page.Locator(".youtube-embeds iframe");
+        await Assert.That(await iframes.CountAsync()).IsEqualTo(0);
 
-        var playButtons = page.Locator(".youtube-thumbnail a[aria-label=\"Play YouTube video\"]");
-        (await playButtons.CountAsync()).Should().Be(2);
-        (await playButtons.Nth(0).GetAttributeAsync("role")).Should().BeNull();
+        var playButtons = Page.Locator(".youtube-thumbnail a[aria-label=\"Play YouTube video\"]");
+        await Assert.That(await playButtons.CountAsync()).IsEqualTo(2);
+        await Assert.That(await playButtons.Nth(0).GetAttributeAsync("role")).IsNull();
     }
 
-    [Fact]
+    [Test]
     public async Task Index_YouTube_Embeds_With_JS_Space_Activates_Button_Role()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        var firstPlayButton = page.Locator(".youtube-thumbnail a[aria-label=\"Play YouTube video\"]").Nth(0);
-        (await firstPlayButton.GetAttributeAsync("role")).Should().Be("button");
+        var firstPlayButton = Page.Locator(".youtube-thumbnail a[aria-label=\"Play YouTube video\"]").Nth(0);
+        await Assert.That(await firstPlayButton.GetAttributeAsync("role")).IsEqualTo("button");
 
         await firstPlayButton.FocusAsync();
-        await page.Keyboard.PressAsync("Space");
+        await Page.Keyboard.PressAsync("Space");
 
-        var iframe = page.Locator(".youtube-embeds iframe");
+        var iframe = Page.Locator(".youtube-embeds iframe");
         await iframe.WaitForAsync();
-        (await iframe.CountAsync()).Should().Be(1);
+        await Assert.That(await iframe.CountAsync()).IsEqualTo(1);
     }
 
-    [Fact]
+    [Test]
     public async Task Index_YouTube_Embeds_With_JS_Click_First_Video_Shows_Iframe()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        var thumbnails = page.Locator(".youtube-thumbnail");
+        var thumbnails = Page.Locator(".youtube-thumbnail");
         var firstPlayButton = thumbnails.Nth(0).Locator("a[aria-label=\"Play YouTube video\"]");
-        var firstVideoHref = (await firstPlayButton.GetAttributeAsync("href"))!;
-        var firstVideoId = YouTubeVideoIdRegex().Match(firstVideoHref).Groups[1].Value;
+        var firstVideoId = await GetYouTubeVideoIdAsync(firstPlayButton);
 
         await firstPlayButton.ClickAsync();
-        await page.Locator(".youtube-embeds iframe").WaitForAsync();
+        await Page.Locator(".youtube-embeds iframe").WaitForAsync();
 
-        (await page.Locator(".youtube-embeds iframe").CountAsync()).Should().Be(1);
+        await Assert.That(await Page.Locator(".youtube-embeds iframe").CountAsync()).IsEqualTo(1);
 
-        var src = await page.Locator(".youtube-embeds iframe").Nth(0).GetAttributeAsync("src");
-        src.Should().Contain(firstVideoId);
+        var src = await Page.Locator(".youtube-embeds iframe").Nth(0).GetAttributeAsync("src");
+        await Assert.That(src).Contains(firstVideoId);
     }
 
-    [Fact]
+    [Test]
     public async Task Index_YouTube_Embeds_With_JS_Click_Switches_Iframes()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        var thumbnails = page.Locator(".youtube-thumbnail");
+        var thumbnails = Page.Locator(".youtube-thumbnail");
         var firstPlayButton = thumbnails.Nth(0).Locator("a[aria-label=\"Play YouTube video\"]");
         var secondPlayButton = thumbnails.Nth(1).Locator("a[aria-label=\"Play YouTube video\"]");
-        var firstVideoHref = (await firstPlayButton.GetAttributeAsync("href"))!;
-        var secondVideoHref = (await secondPlayButton.GetAttributeAsync("href"))!;
-        var firstVideoId = YouTubeVideoIdRegex().Match(firstVideoHref).Groups[1].Value;
-        var secondVideoId = YouTubeVideoIdRegex().Match(secondVideoHref).Groups[1].Value;
+        var firstVideoId = await GetYouTubeVideoIdAsync(firstPlayButton);
+        var secondVideoId = await GetYouTubeVideoIdAsync(secondPlayButton);
 
         // Act - click first video
         await firstPlayButton.ClickAsync();
-        await page.Locator(".youtube-embeds iframe").WaitForAsync();
+        await Page.Locator(".youtube-embeds iframe").WaitForAsync();
 
         // Assert - first iframe is shown
-        var firstSrc = await page.Locator(".youtube-embeds iframe").Nth(0).GetAttributeAsync("src");
-        firstSrc.Should().Contain(firstVideoId);
+        var firstSrc = await Page.Locator(".youtube-embeds iframe").Nth(0).GetAttributeAsync("src");
+        await Assert.That(firstSrc).Contains(firstVideoId);
 
         // Act - click second video
         await secondPlayButton.ClickAsync();
-        await page.Locator(".youtube-embeds iframe").WaitForAsync();
+        await Page.Locator(".youtube-embeds iframe").WaitForAsync();
 
-        // Assert - second iframe is now shown
-        var currentSrc = await page.Locator(".youtube-embeds iframe").Nth(0).GetAttributeAsync("src");
-        currentSrc.Should().Contain(secondVideoId);
+        // Assert - second iframe is shown
+        var currentSrc = await Page.Locator(".youtube-embeds iframe").Nth(0).GetAttributeAsync("src");
+        await Assert.That(currentSrc).Contains(secondVideoId);
     }
 
-    [Fact]
+    [Test]
     public async Task Index_YouTube_Embeds_With_JS_Only_One_Iframe_Shown_At_Once()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        var thumbnails = page.Locator(".youtube-thumbnail");
+        var thumbnails = Page.Locator(".youtube-thumbnail");
         var firstPlayButton = thumbnails.Nth(0).Locator("a[aria-label=\"Play YouTube video\"]");
         var secondPlayButton = thumbnails.Nth(1).Locator("a[aria-label=\"Play YouTube video\"]");
 
         // Act - click first video
         await firstPlayButton.ClickAsync();
-        await page.Locator(".youtube-embeds iframe").WaitForAsync();
-        (await page.Locator(".youtube-embeds iframe").CountAsync()).Should().Be(1);
+        await Page.Locator(".youtube-embeds iframe").WaitForAsync();
+        await Assert.That(await Page.Locator(".youtube-embeds iframe").CountAsync()).IsEqualTo(1);
 
         // Act - click second video
         await secondPlayButton.ClickAsync();
-        await page.Locator(".youtube-embeds iframe").WaitForAsync();
-        (await page.Locator(".youtube-embeds iframe").CountAsync()).Should().Be(1);
+        await Page.Locator(".youtube-embeds iframe").WaitForAsync();
+        await Assert.That(await Page.Locator(".youtube-embeds iframe").CountAsync()).IsEqualTo(1);
     }
 
-    [Fact]
+    [Test]
     public async Task Index_Youtube_Embeds_Click_Second_Video_Hides_First_Iframe()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        var thumbnails = page.Locator(".youtube-thumbnail");
+        var thumbnails = Page.Locator(".youtube-thumbnail");
         var firstPlayButton = thumbnails.Nth(0).Locator("a[aria-label=\"Play YouTube video\"]");
         var secondPlayButton = thumbnails.Nth(1).Locator("a[aria-label=\"Play YouTube video\"]");
-        var firstVideoHref = (await firstPlayButton.GetAttributeAsync("href"))!;
-        var secondVideoHref = (await secondPlayButton.GetAttributeAsync("href"))!;
-        var firstVideoId = YouTubeVideoIdRegex().Match(firstVideoHref).Groups[1].Value;
-        var secondVideoId = YouTubeVideoIdRegex().Match(secondVideoHref).Groups[1].Value;
+        var firstVideoId = await GetYouTubeVideoIdAsync(firstPlayButton);
+        var secondVideoId = await GetYouTubeVideoIdAsync(secondPlayButton);
 
         // Act - click first video
         await firstPlayButton.ClickAsync();
-        await page.Locator(".youtube-embeds iframe").WaitForAsync();
+        await Page.Locator(".youtube-embeds iframe").WaitForAsync();
 
         // Assert - first iframe is shown
-        (await page.Locator(".youtube-embeds iframe").CountAsync()).Should().Be(1);
-        var firstSrc = await page.Locator(".youtube-embeds iframe").Nth(0).GetAttributeAsync("src");
-        firstSrc.Should().Contain(firstVideoId);
+        await Assert.That(await Page.Locator(".youtube-embeds iframe").CountAsync()).IsEqualTo(1);
+        var firstSrc = await Page.Locator(".youtube-embeds iframe").Nth(0).GetAttributeAsync("src");
+        await Assert.That(firstSrc).Contains(firstVideoId);
 
         // Act - click second video
         await secondPlayButton.ClickAsync();
-        await page.Locator(".youtube-embeds iframe").WaitForAsync();
+        await Page.Locator(".youtube-embeds iframe").WaitForAsync();
 
         // Assert - first iframe is hidden, second iframe is shown
-        (await page.Locator(".youtube-embeds iframe").CountAsync()).Should().Be(1);
-        var secondSrc = await page.Locator(".youtube-embeds iframe").Nth(0).GetAttributeAsync("src");
-        secondSrc.Should().Contain(secondVideoId);
+        await Assert.That(await Page.Locator(".youtube-embeds iframe").CountAsync()).IsEqualTo(1);
+        var secondSrc = await Page.Locator(".youtube-embeds iframe").Nth(0).GetAttributeAsync("src");
+        await Assert.That(secondSrc).Contains(secondVideoId);
     }
 
-    [Fact]
+    [Test]
     public async Task Index_Portal_Cards_Links_Are_List_Items()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
-        foreach (var card in await page.Locator(".portal-card").AllAsync())
+        foreach (var card in await Page.Locator(".portal-card").AllAsync())
         {
             var listChildren = await card.Locator("> ul > *").AllAsync();
-            listChildren.Should().NotBeEmpty();
+            await Assert.That(listChildren).IsNotEmpty();
 
             foreach (var child in listChildren)
             {
-                (await child.EvaluateAsync<string>("e => e.tagName")).Should().Be("LI");
-                (await child.Locator("> a").CountAsync()).Should().Be(1);
+                await Assert.That(await child.EvaluateAsync<string>("e => e.tagName")).IsEqualTo("LI");
+                await Assert.That(await child.Locator("> a").CountAsync()).IsEqualTo(1);
             }
         }
     }
 
-    [Fact]
+    [Test]
     public async Task Index_YouTube_Links_Have_Distinct_Accessible_Names_With_Card_Heading()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
-        var links = page.Locator(".portal-card a[href^=\"https://www.youtube.com/channel/\"]");
-        (await links.CountAsync()).Should().Be(3);
+        var links = Page.Locator(".portal-card a[href^=\"https://www.youtube.com/channel/\"]");
+        await Assert.That(await links.CountAsync()).IsEqualTo(3);
 
         foreach (var heading in new[] { "Gaming", "Music", "Programming" })
         {
             // GetByRole matches on the computed accessible name.
-            var link = page.GetByRole(AriaRole.Link, new() { Name = $"YouTube {heading}", Exact = true });
-            (await link.CountAsync()).Should().Be(1);
+            var link = Page.GetByRole(AriaRole.Link, new() { Name = $"YouTube {heading}", Exact = true });
+            await Assert.That(await link.CountAsync()).IsEqualTo(1);
 
-            var card = page.Locator(".portal-card", new() { Has = page.GetByRole(AriaRole.Heading, new() { Name = heading }) });
-            (await card.Locator(link).CountAsync()).Should().Be(1);
+            var card = Page.Locator(".portal-card", new() { Has = Page.GetByRole(AriaRole.Heading, new() { Name = heading }) });
+            await Assert.That(await card.Locator(link).CountAsync()).IsEqualTo(1);
         }
     }
 
-    [Fact]
+    [Test]
     public async Task Index_YouTube_Embeds_With_JS_Click_Moves_Focus_To_Iframe()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        await page.Locator(".youtube-thumbnail a[aria-label=\"Play YouTube video\"]").Nth(0).ClickAsync();
-        var iframe = page.Locator(".youtube-embeds iframe");
+        await Page.Locator(".youtube-thumbnail a[aria-label=\"Play YouTube video\"]").Nth(0).ClickAsync();
+        var iframe = Page.Locator(".youtube-embeds iframe");
         await iframe.WaitForAsync();
 
         await Assertions.Expect(iframe).ToBeFocusedAsync();
     }
 
-    [Fact]
+    [Test]
     public async Task Index_YouTube_Embeds_With_JS_Click_Iframe_Uses_Nocookie_Domain()
     {
-        var page = await CreatePageAsync();
-        await page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
-        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
-        await page.Locator(".youtube-thumbnail a[aria-label=\"Play YouTube video\"]").Nth(0).ClickAsync();
-        var iframe = page.Locator(".youtube-embeds iframe");
+        await Page.Locator(".youtube-thumbnail a[aria-label=\"Play YouTube video\"]").Nth(0).ClickAsync();
+        var iframe = Page.Locator(".youtube-embeds iframe");
         await iframe.WaitForAsync();
 
         var src = await iframe.GetAttributeAsync("src");
-        src.Should().StartWith("https://www.youtube-nocookie.com/embed/");
-        src.Should().EndWith("?autoplay=1");
+        await Assert.That(src).StartsWith("https://www.youtube-nocookie.com/embed/");
+        await Assert.That(src).EndsWith("?autoplay=1");
+    }
+
+    private static async Task<string> GetYouTubeVideoIdAsync(ILocator playButton)
+    {
+        var href = await Assert.That(await playButton.GetAttributeAsync("href")).IsNotNull();
+        var videoId = YouTubeVideoIdRegex().Match(href).Groups[1].Value;
+        await Assert.That(videoId).IsNotEmpty();
+        return videoId;
     }
 
     [GeneratedRegex("v=([a-zA-Z0-9_-]+)")]

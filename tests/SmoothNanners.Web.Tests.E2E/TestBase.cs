@@ -1,76 +1,30 @@
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
 using SafeRouting;
+using TUnit.Playwright;
 
 namespace SmoothNanners.Web.Tests.E2E;
 
-/// <summary>
-/// Provides shared routing and browser-page helpers for end-to-end tests.
-/// </summary>
-[Collection(nameof(TestCollection))]
-public abstract class TestBase : IAsyncDisposable
+internal abstract class TestBase : PageTest
 {
-    private readonly TestFixture _fixture;
-    private readonly List<IPage> _pages = [];
+    protected const string DisableJavaScript = nameof(DisableJavaScript);
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="TestBase"/> class.
-    /// </summary>
-    /// <param name="fixture">The fixture providing the application and browser resources.</param>
-    protected TestBase(TestFixture fixture)
+    [ClassDataSource<TestFixture>(Shared = SharedType.PerTestSession)]
+    public TestFixture Fixture { get; init; } = null!;
+
+    public override string BrowserName => TestFixture.GetBrowserName();
+
+    public override BrowserNewContextOptions ContextOptions(TestContext testContext)
     {
-        _fixture = fixture;
+        var options = base.ContextOptions(testContext);
+        options.BaseURL = Fixture.App.ClientOptions.BaseAddress.AbsoluteUri;
+        options.JavaScriptEnabled = !testContext.Metadata.TestDetails.CustomProperties.ContainsKey(DisableJavaScript);
+        return options;
     }
 
-    /// <summary>
-    /// Releases the browser contexts created during the test.
-    /// </summary>
-    /// <returns>A value task representing the asynchronous disposal operation.</returns>
-    public async ValueTask DisposeAsync()
-    {
-        await DisposeAsyncCore();
-        GC.SuppressFinalize(this);
-    }
-
-    /// <summary>
-    /// Closes the browser contexts for all tracked pages.
-    /// </summary>
-    /// <returns>A value task representing the asynchronous disposal operation.</returns>
-    protected virtual async ValueTask DisposeAsyncCore()
-    {
-        foreach (var page in _pages)
-        {
-            await page.Context.CloseAsync();
-        }
-
-        _pages.Clear();
-    }
-
-    /// <summary>
-    /// Generates an application-relative path for the specified route.
-    /// </summary>
-    /// <param name="routeValues">The route values used to generate the path.</param>
-    /// <returns>The generated route path.</returns>
     protected string GetPath(IRouteValues routeValues)
     {
-        return routeValues.Path(_fixture.LinkGenerator!);
-    }
-
-    /// <summary>
-    /// Creates an isolated browser page using the test application's base URL.
-    /// </summary>
-    /// <param name="isJsEnabled">Whether JavaScript is enabled for the page.</param>
-    /// <returns>A task containing the newly created browser page.</returns>
-    protected async Task<IPage> CreatePageAsync(bool isJsEnabled = true)
-    {
-        var page = await _fixture.Browser!.NewPageAsync(
-            new BrowserNewPageOptions
-            {
-                BaseURL = _fixture.BaseAddress!.AbsoluteUri,
-                JavaScriptEnabled = isJsEnabled,
-            });
-
-        _pages.Add(page);
-
-        return page;
+        return routeValues.Path(Fixture.App.Services.GetRequiredService<LinkGenerator>());
     }
 }

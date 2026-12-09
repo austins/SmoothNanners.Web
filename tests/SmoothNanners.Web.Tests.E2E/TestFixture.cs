@@ -1,93 +1,50 @@
-using Microsoft.AspNetCore.Routing;
 using Microsoft.Playwright;
-using Microsoft.Playwright.TestAdapter;
-using Microsoft.Testing.Platform.Services;
+using TUnit.Core.Interfaces;
 
 namespace SmoothNanners.Web.Tests.E2E;
 
-/// <summary>
-/// Manages the application host and Playwright browser shared by end-to-end tests.
-/// </summary>
-public sealed class TestFixture : IAsyncLifetime
+internal sealed class TestFixture : IAsyncInitializer, IAsyncDisposable
 {
-    private AppFactory? _appFactory;
-    private IPlaywright? _playwright;
+    private AppFactory? _app;
 
-    /// <summary>
-    /// Gets the test application's base address, or <see langword="null"/> before initialization.
-    /// </summary>
-    public Uri? BaseAddress { get; private set; }
+    public AppFactory App => _app ?? throw new InvalidOperationException("The application fixture is not initialized.");
 
-    /// <summary>
-    /// Gets the application's link generator, or <see langword="null"/> before initialization.
-    /// </summary>
-    public LinkGenerator? LinkGenerator { get; private set; }
-
-    /// <summary>
-    /// Gets the shared Playwright browser, or <see langword="null"/> before initialization.
-    /// </summary>
-    public IBrowser? Browser { get; private set; }
-
-    /// <summary>
-    /// Installs the configured browser and initializes the application host and browser resources.
-    /// </summary>
-    /// <returns>A value task representing the asynchronous initialization operation.</returns>
-    public async ValueTask InitializeAsync()
+    public static string GetBrowserName()
     {
-        var exitCode = Microsoft.Playwright.Program.Main(["install", PlaywrightSettingsProvider.BrowserName]);
+        var browser = Environment.GetEnvironmentVariable("BROWSER")?.Trim();
+        return browser?.ToUpperInvariant() switch
+        {
+            null or "" or "CHROMIUM" => BrowserType.Chromium,
+            "FIREFOX" => BrowserType.Firefox,
+            "WEBKIT" => BrowserType.Webkit,
+            _ => throw new InvalidOperationException($"BROWSER is '{browser}'. Expected chromium, firefox, or webkit."),
+        };
+    }
+
+    public Task InitializeAsync()
+    {
+        var browserName = GetBrowserName();
+        var exitCode = Microsoft.Playwright.Program.Main(["install", browserName]);
         if (exitCode != 0)
         {
-            throw new InvalidOperationException($"Failed to install Playwright browser. Exit code: {exitCode}");
+            throw new InvalidOperationException($"Failed to install the Playwright browser '{browserName}'. Exit code: {exitCode}");
         }
 
-        try
+        if (_app is null)
         {
-#pragma warning disable IDISP003
-            _appFactory = new AppFactory();
-            _playwright = await Playwright.CreateAsync();
-#pragma warning restore IDISP003
+            _app = new AppFactory();
+            _app.StartServer();
+        }
 
-            BaseAddress = _appFactory.ClientOptions.BaseAddress;
-            LinkGenerator = _appFactory.Services.GetRequiredService<LinkGenerator>();
-            Browser = await _playwright[PlaywrightSettingsProvider.BrowserName].LaunchAsync();
-        }
-        catch
-        {
-            await DisposeAsync();
-            throw;
-        }
+        return Task.CompletedTask;
     }
 
-    /// <summary>
-    /// Releases the browser, Playwright, and application host resources.
-    /// </summary>
-    /// <returns>A value task representing the asynchronous disposal operation.</returns>
     public async ValueTask DisposeAsync()
     {
-        if (Browser is not null)
+        if (_app is not null)
         {
-            await Browser.DisposeAsync();
-            Browser = null;
+            await _app.DisposeAsync();
+            _app = null;
         }
-
-        _playwright?.Dispose();
-        _playwright = null;
-
-        if (_appFactory is not null)
-        {
-            await _appFactory.DisposeAsync();
-            _appFactory = null;
-        }
-
-        BaseAddress = null;
-        LinkGenerator = null;
     }
 }
-
-/// <summary>
-/// Groups end-to-end tests that share a <see cref="TestFixture"/>.
-/// </summary>
-[CollectionDefinition(nameof(TestCollection))]
-#pragma warning disable CA1711 // xUnit collection definitions are named *Collection by convention.
-public sealed class TestCollection : ICollectionFixture<TestFixture>;
-#pragma warning restore CA1711

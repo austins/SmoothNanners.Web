@@ -5,9 +5,9 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="TUnit" Version="1.91.0"/>
-        <PackageReference Include="TUnit.AspNetCore" Version="1.91.0"/>
-        <PackageReference Include="TUnit.Playwright" Version="1.91.0"/>
+        <PackageReference Include="TUnit" Version="1.95.3"/>
+        <PackageReference Include="TUnit.AspNetCore" Version="1.95.3"/>
+        <PackageReference Include="TUnit.Playwright" Version="1.95.3"/>
     </ItemGroup>
 
     <ItemGroup>

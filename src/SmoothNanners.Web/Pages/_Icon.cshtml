@@ -1,6 +1,6 @@
-@model Icon
+@model SvgIcon
 @{
-    var attributes = Model.SvgIcon.Attributes.ToDictionary();
+    var attributes = Model.Attributes.ToDictionary();
     attributes["width"] = "1em";
     attributes["height"] = "1em";
 
@@ -8,5 +8,5 @@
 }
 
 <svg aria-hidden="true" @Html.Raw(svgAttributes)>
-    @Html.Raw(Model.SvgIcon.Content)
+    @Html.Raw(Model.Content)
 </svg>

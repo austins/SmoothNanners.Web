@@ -30,7 +30,7 @@ p {
 /* The link is rendered by a tag helper, which doesn't receive the scope attribute. */
 #not-found ::deep a {
     margin-block-start: 0.75rem;
-    /* Transparent in normal rendering; forced colours paint it, so the link still reads as a button. */
+    /* Transparent in normal rendering; forced color mode paints it, so the link still reads as a button. */
     border: 2px solid transparent;
     /* 2px less than the border adds, so the button keeps its size. */
     padding: calc(0.875rem - 2px) calc(1.5rem - 2px);

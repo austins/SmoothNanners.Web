@@ -16,17 +16,17 @@ Register every new page and `wwwroot` asset in the `StaticResourcesInfoProvider`
 - Link with SafeRouting: `<a for-route="@Routes.Pages.X.Get()">` in Razor, `GetPath(Routes.Pages.X.Get())` in tests.
 - Set titles with `ViewData.SetTitle(...)`; shared strings live in `AppConstants`.
 
-## Components
+## Partials
 
-Follow [StaticComponents](https://static-components.techgems.net/introduction/overview/): `X.cshtml` + `X.cshtml.cs` + `X.cshtml.css`. Use `StaticComponent` for a tag with child content, `StaticNode` with `[HtmlTargetElement("x", TagStructure = TagStructure.WithoutEndTag)]` for a self-closing one. HTML concerns stay in the template, not the model.
+Use `_X.cshtml` in `Pages` with `_X.cshtml.css` for scoped styles and `_X.cshtml.cs` when a dedicated model is needed. Render with `@await Html.Partials.Pages.XAsync(...)`. HTML concerns stay in the template, not the model.
 
 - Ids for one-off elements, classes for repeated ones.
-- Icons: `<icon svg-icon="Ionicon.X"/>`; outline for headings, filled or logo for links.
+- Icons: `@await Html.Partials.Pages.IconAsync(Ionicon.X)`; outline for headings, filled or logo for links.
 - JS is progressive enhancement with Alpine: the markup works without it.
 
 ## Styling
 
-- Colour and layout tokens live in `:root` in `wwwroot/site.css`. Sections set `--accent`; components read `var(--accent)` and tint with `color-mix(in srgb, var(--x) N%, transparent)`.
+- Color and layout tokens live in `:root` in `wwwroot/site.css`. Sections set `--accent`; partials read `var(--accent)` and tint with `color-mix(in srgb, var(--x) N%, transparent)`.
 - `rem` sizes, fluid via `clamp()`; logical properties; mobile-first with one `min-width: 52rem` breakpoint.
 - Scoped CSS selects plain elements and child combinators (`& > img`); the scope keeps them local.
 - Native nesting: put `@media` inside the rule it changes.
@@ -35,8 +35,8 @@ Follow [StaticComponents](https://static-components.techgems.net/introduction/ov
 Every interactive style honours user preferences:
 
 - `:focus-visible` matches hover; hover sits in `@media (hover: hover)`.
-- Motion (movement, scaling, rotation, ongoing animation) sits in `@media (prefers-reduced-motion: no-preference)`; colour, background and shadow transitions stay unconditional.
-- `prefers-contrast: more` drops glows; `forced-colors: active` sets SVG icons to system colours (`LinkText`, `CanvasText`).
+- Motion (movement, scaling, rotation, ongoing animation) sits in `@media (prefers-reduced-motion: no-preference)`; color, background and shadow transitions stay unconditional.
+- `prefers-contrast: more` drops glows; `forced-colors: active` sets SVG icons to system color keywords (`LinkText`, `CanvasText`).
 
 Scoping gotchas:
 

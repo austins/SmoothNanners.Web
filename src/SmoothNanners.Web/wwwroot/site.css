@@ -71,7 +71,7 @@ body {
     color: var(--espresso);
 }
 
-/* Cream, so the ring stands apart from every section's accent-coloured border. */
+/* Cream, so the ring stands apart from every section's accent-colored border. */
 :focus-visible {
     outline: 3px solid var(--cream);
     outline-offset: 3px;

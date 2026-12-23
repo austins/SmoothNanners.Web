@@ -1,19 +1,19 @@
-@model Wordmark
+@model string
 
 @* Pauses the wordmark animation until the Recursive font loads. Inline so it runs before the h1 paints. *@
-<script static-script render-once="Model">
+<script>
     if (!document.fonts.check("1000 1em Recursive")) {
         document.documentElement.classList.add("recursive-loading");
         document.fonts.load("1000 1em Recursive").finally(() => document.documentElement.classList.remove("recursive-loading"));
     }
 </script>
 
-<h1 aria-label="@Model.Text">
-    <span class="name" style="--letters: @Model.Text.Length" aria-hidden="true">
+<h1 aria-label="@Model">
+    <span class="name" style="--letters: @Model.Length" aria-hidden="true">
         @{
             // The letter delegate keeps the loop body as C#, so no whitespace renders between the inline-block letters as gaps.
-            Func<int, object> letter = @<span class="letter" style="--i: @item">@Model.Text[item]</span>;
-            for (var i = 0; i < Model.Text.Length; i++)
+            Func<int, object> letter = @<span class="letter" style="--i: @item">@Model[item]</span>;
+            for (var i = 0; i < Model.Length; i++)
             {
                 @letter(i)
             }

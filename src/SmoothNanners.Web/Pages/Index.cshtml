@@ -1,5 +1,4 @@
 @page
-@using SmoothNanners.Web.Components.Portal
 @model Index
 
 @section Hero {
@@ -22,64 +21,48 @@
 
 <div id="portal">
     <div class="portal-column">
-        <portal-card heading-icon="Ionicon.GameControllerOutline" heading-text="Gaming" accent="Purple">
-            <portal-link icon="Ionicon.LogoTwitch" href="https://www.twitch.tv/smoothnanners">
-                Twitch
-            </portal-link>
+        @await Html.Partials.Pages.PortalCardAsync(new PortalCard(
+            Ionicon.GameControllerOutline,
+            "Gaming",
+            PortalCardAccent.Purple,
+            [
+                new PortalLink(Ionicon.LogoTwitch, "Twitch", "https://www.twitch.tv/smoothnanners"),
+                PortalLink.YouTube("UCQB1XVER5WPtxRESxHMG1Qw"),
+                new PortalLink(Ionicon.LogoDiscord, "Discord", "https://discord.gg/P7rhAhA"),
+                new PortalLink(Ionicon.Link, "Game Byline", "https://gamebyline.com/"),
+            ]))
 
-            <youtube-link channel-id="UCQB1XVER5WPtxRESxHMG1Qw"/>
-
-            <portal-link icon="Ionicon.LogoDiscord" href="https://discord.gg/P7rhAhA">
-                Discord
-            </portal-link>
-
-            <website-link href="https://gamebyline.com/">
-                Game Byline
-            </website-link>
-        </portal-card>
-
-        <portal-card heading-icon="Ionicon.ChatbubblesOutline" heading-text="Socials" accent="Tangerine">
-            <portal-link icon="Ionicon.LogoInstagram" href="https://www.instagram.com/smoothnanners">
-                Instagram
-            </portal-link>
-
-            <portal-link icon="Ionicon.PaperPlane" href="https://t.me/smoothnanners">
-                Telegram
-            </portal-link>
-
-            <portal-link icon="Ionicon.LogoX" href="https://x.com/smoothnanners">
-                Twitter
-            </portal-link>
-
-            <portal-link icon="Ionicon.Heart" href="https://streamlabs.com/smoothnanners/tip">
-                Tip
-            </portal-link>
-
-            <portal-link icon="Ionicon.Mail" href="mailto:austin@austinsdev.com">
-                Email
-            </portal-link>
-        </portal-card>
-    </div>
+        @await Html.Partials.Pages.PortalCardAsync(new PortalCard(
+            Ionicon.ChatbubblesOutline,
+            "Socials",
+            PortalCardAccent.Tangerine,
+            [
+                new PortalLink(Ionicon.LogoInstagram, "Instagram", "https://www.instagram.com/smoothnanners"),
+                new PortalLink(Ionicon.PaperPlane, "Telegram", "https://t.me/smoothnanners"),
+                new PortalLink(Ionicon.LogoX, "Twitter", "https://x.com/smoothnanners"),
+                new PortalLink(Ionicon.Heart, "Tip", "https://streamlabs.com/smoothnanners/tip"),
+                new PortalLink(Ionicon.Mail, "Email", "mailto:austin@austinsdev.com"),
+            ]))
+    </div> 
 
     <div class="portal-column">
-        <portal-card heading-icon="Ionicon.MusicalNotesOutline" heading-text="Music" accent="Yellow">
-            <youtube-link channel-id="UCPjcGsO8o_FKPGHLQ5d1hbg"/>
+        @await Html.Partials.Pages.PortalCardAsync(new PortalCard(
+            Ionicon.MusicalNotesOutline,
+            "Music",
+            PortalCardAccent.Yellow,
+            [
+                PortalLink.YouTube("UCPjcGsO8o_FKPGHLQ5d1hbg"),
+            ],
+            ["XjIJoM1AZyQ", "aPtQZNellaI"]))
 
-            <slot name="@PortalCard.ExtrasSlot">
-                <youtube-embeds video-ids="@(["XjIJoM1AZyQ", "aPtQZNellaI"])"/>
-            </slot>
-        </portal-card>
-
-        <portal-card heading-icon="Ionicon.TerminalOutline" heading-text="Programming" accent="Cyan">
-            <youtube-link channel-id="UCJjowuNoLywGC7ujP74zFJg"/>
-
-            <portal-link icon="Ionicon.LogoGithub" href="https://github.com/austins">
-                GitHub
-            </portal-link>
-
-            <website-link href="https://austinsdev.com/">
-                Austin's Dev
-            </website-link>
-        </portal-card>
+        @await Html.Partials.Pages.PortalCardAsync(new PortalCard(
+            Ionicon.TerminalOutline,
+            "Programming",
+            PortalCardAccent.Cyan,
+            [
+                PortalLink.YouTube("UCJjowuNoLywGC7ujP74zFJg"),
+                new PortalLink(Ionicon.LogoGithub, "GitHub", "https://github.com/austins"),
+                new PortalLink(Ionicon.Link, "Austin's Dev", "https://austinsdev.com/"),
+            ]))
     </div>
 </div>

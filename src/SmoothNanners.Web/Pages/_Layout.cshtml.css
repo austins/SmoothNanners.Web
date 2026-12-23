@@ -19,7 +19,7 @@ header {
     margin-bottom: -1px;
     fill: var(--espresso);
 
-    /* Forced colours don't override the wave's fill, which would leave a brown band. */
+    /* Forced color mode doesn't override the wave's fill, which would leave a brown band. */
     @media (forced-colors: active) {
         & {
             display: none;

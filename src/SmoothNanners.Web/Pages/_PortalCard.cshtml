@@ -1,0 +1,38 @@
+@model PortalCard
+
+<section class="portal-card @Model.Accent.ToString().ToLowerInvariant()">
+    <h2>
+        @await Html.Partials.Pages.IconAsync(Model.HeadingIcon)
+        @Model.HeadingText
+    </h2>
+
+    @* Preserve list semantics in Safari when list-style is none. *@
+    <ul role="list">
+        @foreach (var link in Model.Links)
+        {
+            var isEmail = link.Href.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase);
+
+            <li>
+                <a
+                    href="@link.Href"
+                    target="@(isEmail ? null : "_blank")"
+                    rel="@(isEmail ? null : "external noreferrer")"
+                >
+                    @await Html.Partials.Pages.IconAsync(link.Icon)
+                    @link.Label
+                    @if (link.AppendCardHeading)
+                    {
+                        <span class="visually-hidden"> @Model.HeadingText</span>
+                    }
+                </a>
+            </li>
+        }
+    </ul>
+
+    @if (Model.VideoIds is { Count: > 0 } videoIds)
+    {
+        <div class="extras">
+            @await Html.Partials.Pages.YouTubeEmbedsAsync(videoIds)
+        </div>
+    }
+</section>

@@ -13,7 +13,7 @@ h3 ::deep svg {
     color: var(--accent);
 }
 
-/* Forced colours keep the author's colour on SVG icons, which can vanish against the system background. */
+/* Forced color mode keeps the author's color on SVG icons, which can vanish against the system background. */
 @media (forced-colors: active) {
     h3 ::deep svg {
         color: CanvasText;

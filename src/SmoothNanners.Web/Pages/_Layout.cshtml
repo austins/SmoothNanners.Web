@@ -24,7 +24,7 @@
 <body>
 <header>
     <div id="masthead">
-        <wordmark text="@AppConstants.SiteName"/>
+        @await Html.Partials.Pages.WordmarkAsync(AppConstants.SiteName)
         @await RenderSectionAsync("Hero", false)
     </div>
 

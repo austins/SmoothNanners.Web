@@ -12,57 +12,53 @@
             decoding="async"
         />
 
-        <div>
-            <p>Howdy! I'm Austin.</p>
-            <p>I'm a gamer, musician, software engineer, and photographer. Find my streams, videos, code, and socials below.</p>
-        </div>
+        <p>
+            <strong>Howdy! I'm Austin.</strong>
+            I'm a gamer, streamer, musician, programmer, and photographer.
+        </p>
     </div>
 }
 
-<div id="portal">
-    <div class="portal-column">
-        @await Html.Partials.Pages.PortalCardAsync(new PortalCard(
-            Ionicon.GameControllerOutline,
-            "Gaming",
-            PortalCardAccent.Purple,
-            [
-                new PortalLink(Ionicon.LogoTwitch, "Twitch", "https://www.twitch.tv/smoothnanners"),
-                PortalLink.YouTube("UCQB1XVER5WPtxRESxHMG1Qw"),
-                new PortalLink(Ionicon.LogoDiscord, "Discord", "https://discord.gg/P7rhAhA"),
-                new PortalLink(Ionicon.Link, "Game Byline", "https://gamebyline.com/"),
-            ]))
+<div id="sections">
+    @await Html.Partials.Pages.PortalCardAsync(new PortalCard(
+        Ionicon.GameControllerOutline,
+        "Gaming",
+        PortalCardAccent.Purple,
+        [
+            new PortalLink(Ionicon.LogoTwitch, "Twitch", "https://www.twitch.tv/smoothnanners"),
+            PortalLink.YouTube("UCQB1XVER5WPtxRESxHMG1Qw"),
+            new PortalLink(Ionicon.LogoDiscord, "Discord", "https://discord.gg/P7rhAhA"),
+            new PortalLink(Ionicon.Link, "Game Byline", "https://gamebyline.com/"),
+        ]))
 
-        @await Html.Partials.Pages.PortalCardAsync(new PortalCard(
-            Ionicon.ChatbubblesOutline,
-            "Socials",
-            PortalCardAccent.Tangerine,
-            [
-                new PortalLink(Ionicon.LogoInstagram, "Instagram", "https://www.instagram.com/smoothnanners"),
-                new PortalLink(Ionicon.PaperPlane, "Telegram", "https://t.me/smoothnanners"),
-                new PortalLink(Ionicon.LogoX, "Twitter", "https://x.com/smoothnanners"),
-                new PortalLink(Ionicon.Heart, "Tip", "https://streamlabs.com/smoothnanners/tip"),
-                new PortalLink(Ionicon.Mail, "Email", "mailto:austin@austinsdev.com"),
-            ]))
-    </div> 
+    @await Html.Partials.Pages.PortalCardAsync(new PortalCard(
+        Ionicon.TerminalOutline,
+        "Programming",
+        PortalCardAccent.Cyan,
+        [
+            PortalLink.YouTube("UCJjowuNoLywGC7ujP74zFJg"),
+            new PortalLink(Ionicon.LogoGithub, "GitHub", "https://github.com/austins"),
+            new PortalLink(Ionicon.Link, "Austin's Dev", "https://austinsdev.com/"),
+        ]))
 
-    <div class="portal-column">
-        @await Html.Partials.Pages.PortalCardAsync(new PortalCard(
-            Ionicon.MusicalNotesOutline,
-            "Music",
-            PortalCardAccent.Yellow,
-            [
-                PortalLink.YouTube("UCPjcGsO8o_FKPGHLQ5d1hbg"),
-            ],
-            ["XjIJoM1AZyQ", "aPtQZNellaI"]))
+    @await Html.Partials.Pages.PortalCardAsync(new PortalCard(
+        Ionicon.ChatbubblesOutline,
+        "Socials",
+        PortalCardAccent.Tangerine,
+        [
+            new PortalLink(Ionicon.LogoInstagram, "Instagram", "https://www.instagram.com/smoothnanners"),
+            new PortalLink(Ionicon.PaperPlane, "Telegram", "https://t.me/smoothnanners"),
+            new PortalLink(Ionicon.LogoX, "Twitter", "https://x.com/smoothnanners"),
+            new PortalLink(Ionicon.Heart, "Tip", "https://streamlabs.com/smoothnanners/tip"),
+            new PortalLink(Ionicon.Mail, "Email", "mailto:austin@austinsdev.com"),
+        ]))
 
-        @await Html.Partials.Pages.PortalCardAsync(new PortalCard(
-            Ionicon.TerminalOutline,
-            "Programming",
-            PortalCardAccent.Cyan,
-            [
-                PortalLink.YouTube("UCJjowuNoLywGC7ujP74zFJg"),
-                new PortalLink(Ionicon.LogoGithub, "GitHub", "https://github.com/austins"),
-                new PortalLink(Ionicon.Link, "Austin's Dev", "https://austinsdev.com/"),
-            ]))
-    </div>
+    @await Html.Partials.Pages.PortalCardAsync(new PortalCard(
+        Ionicon.MusicalNotesOutline,
+        "Music",
+        PortalCardAccent.Amber,
+        [
+            PortalLink.YouTube("UCPjcGsO8o_FKPGHLQ5d1hbg"),
+        ],
+        ["XjIJoM1AZyQ", "aPtQZNellaI"]))
 </div>

@@ -1,25 +1,22 @@
 header {
     background-color: var(--rust);
-    color: var(--cream);
 }
 
 #masthead {
     display: grid;
-    gap: clamp(1rem, 2.5vw, 1.5rem);
+    gap: 1.5rem;
     max-inline-size: var(--measure);
     margin-inline: auto;
-    padding: clamp(1.5rem, 4vw, 2.5rem) var(--gutter) clamp(0.5rem, 2vw, 1rem);
+    padding: clamp(1.5rem, 3vw, 2.5rem) var(--gutter) 1.25rem;
 }
 
-#pour {
-    display: block;
+#wave {
     inline-size: 100%;
-    block-size: clamp(1.25rem, 3.5vw, 2.75rem);
-    /* Overlaps the header by a pixel so no hairline shows at the seam; physical because the wave always meets the header above it. */
-    margin-bottom: -1px;
-    fill: var(--espresso);
+    block-size: clamp(1rem, 3vw, 2rem);
+    fill: var(--ink);
+    /* Covers subpixel rounding at the join. */
+    margin-block-end: -1px;
 
-    /* Forced color mode doesn't override the wave's fill, which would leave a brown band. */
     @media (forced-colors: active) {
         & {
             display: none;
@@ -32,5 +29,5 @@ main {
     inline-size: 100%;
     max-inline-size: var(--measure);
     margin-inline: auto;
-    padding: clamp(1.5rem, 4vw, 2.5rem) var(--gutter) 5rem;
+    padding: 2.5rem var(--gutter) 4rem;
 }

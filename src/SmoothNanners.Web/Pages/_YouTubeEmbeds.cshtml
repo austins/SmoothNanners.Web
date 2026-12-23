@@ -1,13 +1,12 @@
-@model IReadOnlyList<string>
+@model (string Heading, IReadOnlyList<string> VideoIds)
 
-<h3>
-    @await Html.Partials.Pages.IconAsync(Ionicon.Star)
-    Featured
-</h3>
+<h3>Featured</h3>
 
 <div class="youtube-embeds" x-data="{currentId: null}">
-    @foreach (var videoId in Model)
+    @for (var i = 0; i < Model.VideoIds.Count; i++)
     {
+        var videoId = Model.VideoIds[i];
+        var videoLabel = $"{Model.Heading} video {i + 1}";
         <div class="youtube-thumbnail" x-show="currentId != '@videoId'">
             <img
                 src="https://i.ytimg.com/vi_webp/@videoId/mqdefault.webp"
@@ -22,7 +21,7 @@
 
             <a
                 href="https://www.youtube.com/watch?v=@videoId"
-                aria-label="Play YouTube video"
+                aria-label="Play @videoLabel on YouTube"
                 target="_blank"
                 rel="external noreferrer"
                 x-bind:role="'button'"
@@ -40,7 +39,7 @@
         <template x-if="currentId == '@videoId'">
             <iframe
                 src="https://www.youtube-nocookie.com/embed/@videoId?autoplay=1"
-                title="YouTube video"
+                title="@videoLabel"
                 allow="autoplay; fullscreen"
                 x-init="$nextTick(() => $el.focus())"
             ></iframe>

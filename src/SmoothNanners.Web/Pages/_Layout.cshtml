@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="text-scale" content="scale"/>
     <meta name="color-scheme" content="dark"/>
-    <meta name="theme-color" content="#4a2210"/>
+    <meta name="theme-color" content="#542917"/>
     <title>@siteTitle</title>
     <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true"/>
     <meta name="description" content="@AppConstants.SiteDescription"/>
@@ -27,9 +27,8 @@
         @await Html.Partials.Pages.WordmarkAsync(AppConstants.SiteName)
         @await RenderSectionAsync("Hero", false)
     </div>
-
-    <svg id="pour" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 52C180 18 330 10 520 34s330 62 560 46 260-58 360-60V96H0Z"/>
+    <svg id="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 40C240 0 400 0 680 38S1160 88 1440 28V80H0Z"/>
     </svg>
 </header>
 

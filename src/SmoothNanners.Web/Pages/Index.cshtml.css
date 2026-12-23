@@ -1,48 +1,48 @@
 #bio {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: clamp(1rem, 3vw, 1.75rem);
+    gap: clamp(1rem, 2vw, 1.5rem);
 
-    & > img {
-        flex-shrink: 0;
-        inline-size: clamp(4.5rem, 12vw, 6rem);
-        block-size: auto;
-        /* Lines the outer ring up with the name above. */
-        margin-inline-start: 7px;
-        border-radius: 50%;
-        box-shadow: 0 0 0 4px var(--rust), 0 0 0 7px var(--tangerine);
+    & > p {
+        flex: 1 1 12rem;
+        min-inline-size: 0;
+        max-inline-size: 38rem;
+        font-size: clamp(1.0625rem, 0.875rem + 0.8vw, 1.25rem);
+        line-height: 1.55;
     }
 
-    & > div {
-        max-inline-size: 41rem;
-        font-size: clamp(1.0625rem, 0.25rem + 1.6vw, 1.25rem);
-        line-height: 1.45;
-    }
-
-    & p {
-        text-wrap: balance;
-    }
-
-    & p:first-child {
-        font-weight: 800;
-        font-variation-settings: "CASL" 1;
+    & strong {
+        display: block;
+        font-weight: 850;
+        color: var(--cream);
     }
 }
 
-#portal {
+/* Tag-helper images have no scope attribute. */
+#bio > ::deep img {
+    flex-shrink: 0;
+    inline-size: clamp(5.5rem, 9vw, 6.5rem);
+    block-size: auto;
+    border: 3px solid var(--tangerine);
+    border-radius: 50%;
+    padding: 0.1875rem;
+}
+
+#sections {
     display: grid;
-    gap: clamp(2.5rem, 5vw, 3.5rem);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 3rem;
 
     @media (min-width: 52rem) {
         & {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            column-gap: clamp(2.5rem, 5vw, 4.5rem);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 3rem clamp(1.5rem, 4vw, 3.5rem);
+        }
+
+        & > ::deep .has-videos {
+            grid-column: 1 / -1;
         }
     }
-}
-
-.portal-column {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(2.5rem, 5vw, 3.5rem);
 }

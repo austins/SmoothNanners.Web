@@ -1,6 +1,6 @@
 @model PortalCard
 
-<section class="portal-card @Model.Accent.ToString().ToLowerInvariant()">
+<section class="portal-card @Model.Accent.ToString().ToLowerInvariant() @(Model.VideoIds is { Count: > 0 } ? "has-videos" : null)">
     <h2>
         @await Html.Partials.Pages.IconAsync(Model.HeadingIcon)
         @Model.HeadingText
@@ -19,7 +19,7 @@
                     rel="@(isEmail ? null : "external noreferrer")"
                 >
                     @await Html.Partials.Pages.IconAsync(link.Icon)
-                    @link.Label
+                    <span>@link.Label</span>
                     @if (link.AppendCardHeading)
                     {
                         <span class="visually-hidden"> @Model.HeadingText</span>
@@ -32,7 +32,7 @@
     @if (Model.VideoIds is { Count: > 0 } videoIds)
     {
         <div class="extras">
-            @await Html.Partials.Pages.YouTubeEmbedsAsync(videoIds)
+            @await Html.Partials.Pages.YouTubeEmbedsAsync((Model.HeadingText, videoIds))
         </div>
     }
 </section>

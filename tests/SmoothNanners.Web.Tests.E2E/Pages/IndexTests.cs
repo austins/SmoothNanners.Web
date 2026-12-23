@@ -19,6 +19,7 @@ internal sealed partial class IndexTests : TestBase
         var indexPage = GetPath(Routes.Pages.Index.Get());
 
         var consoleErrors = new List<string>();
+
         Page.Console += (_, e) =>
         {
             if (e.Type == "error")
@@ -91,6 +92,19 @@ internal sealed partial class IndexTests : TestBase
     }
 
     [Test]
+    public async Task Index_Portal_Cards_Use_Explicit_Accents_And_Video_Layout()
+    {
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+
+        await Expect(Page.Locator(".portal-card.purple > h2")).ToHaveTextAsync("Gaming");
+        await Expect(Page.Locator(".portal-card.cyan > h2")).ToHaveTextAsync("Programming");
+        await Expect(Page.Locator(".portal-card.tangerine > h2")).ToHaveTextAsync("Socials");
+        await Expect(Page.Locator(".portal-card.amber > h2")).ToHaveTextAsync("Music");
+        await Expect(Page.Locator(".portal-card.has-videos")).ToHaveCountAsync(1);
+        await Expect(Page.Locator(".portal-card.amber.has-videos > .extras")).ToBeVisibleAsync();
+    }
+
+    [Test]
     public async Task Index_Portal_Links_Have_Correct_Attributes()
     {
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
@@ -149,9 +163,14 @@ internal sealed partial class IndexTests : TestBase
         var iframes = Page.Locator(".youtube-embeds iframe");
         await Expect(iframes).ToHaveCountAsync(0);
 
-        var playButtons = Page.Locator(".youtube-thumbnail a[aria-label=\"Play YouTube video\"]");
+        var playButtons = Page.Locator(".youtube-thumbnail a");
         await Expect(playButtons).ToHaveCountAsync(2);
-        await Expect(playButtons.First.And(Page.Locator("[role]"))).ToHaveCountAsync(0);
+        await Expect(playButtons.And(Page.Locator("[role]"))).ToHaveCountAsync(0);
+
+        foreach (var title in new[] { "Music video 1", "Music video 2" })
+        {
+            await Expect(Page.GetByRole(AriaRole.Link, new() { Name = $"Play {title} on YouTube", Exact = true })).ToHaveCountAsync(1);
+        }
     }
 
     [Test]
@@ -159,7 +178,7 @@ internal sealed partial class IndexTests : TestBase
     {
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
-        var firstPlayButton = Page.Locator(".youtube-thumbnail a[aria-label=\"Play YouTube video\"]").First;
+        var firstPlayButton = Page.Locator(".youtube-thumbnail a").First;
         await Expect(firstPlayButton).ToHaveAttributeAsync("role", "button");
 
         await firstPlayButton.FocusAsync();
@@ -308,6 +327,127 @@ internal sealed partial class IndexTests : TestBase
         await Expect(iframe).ToHaveAttributeAsync("src", YouTubeNocookieSourceRegex());
     }
 
+    [Test]
+    [Arguments("Music video 1")]
+    [Arguments("Music video 2")]
+    public async Task Index_YouTube_Embeds_With_JS_Have_Distinct_Names_And_Iframe_Titles(string title)
+    {
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+
+        var playButton = Page.GetByRole(AriaRole.Button, new() { Name = $"Play {title} on YouTube", Exact = true });
+        await Expect(playButton).ToHaveCountAsync(1);
+        await playButton.ClickAsync();
+
+        var iframe = Page.Locator(".youtube-embeds iframe");
+        await Expect(iframe).ToBeVisibleAsync();
+        await Expect(iframe).ToHaveAttributeAsync("title", title);
+    }
+
+    [Test]
+    [Arguments(320)]
+    [Arguments(832)]
+    public async Task Index_Enlarged_Root_Font_Has_No_Horizontal_Overflow(int width)
+    {
+        await Page.SetViewportSizeAsync(width, 1000);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        await Page.AddStyleTagAsync(new() { Content = "html { font-size: 32px !important; }" });
+        await Expect(Page.Locator("html")).ToHaveCSSAsync("font-size", "32px");
+
+        var scrollWidth = await Page.EvaluateAsync<int>("document.documentElement.scrollWidth");
+        await Assert.That(scrollWidth).IsLessThanOrEqualTo(width);
+    }
+
+    [Test]
+    [Arguments(320)]
+    [Arguments(832)]
+    [Arguments(1440)]
+    public async Task Index_Active_YouTube_Iframes_Meet_Minimum_Dimensions(int width)
+    {
+        await Page.SetViewportSizeAsync(width, 1000);
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+
+        for (var index = 0; index < 2; index++)
+        {
+            await GetYouTubePlayButton(index).ClickAsync();
+            var iframe = Page.Locator(".youtube-embeds iframe");
+            await Expect(iframe).ToBeVisibleAsync();
+            var bounds = await Assert.That(await iframe.BoundingBoxAsync()).IsNotNull();
+            await Assert.That(bounds.Width).IsGreaterThanOrEqualTo(200);
+            await Assert.That(bounds.Height).IsGreaterThanOrEqualTo(200);
+        }
+    }
+
+    [Test]
+    [Arguments("hover")]
+    [Arguments("focus")]
+    public async Task Index_High_Contrast_Portal_Links_Have_No_Glow(string interaction)
+    {
+        await Page.EmulateMediaAsync(new() { Contrast = Contrast.More });
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+        var links = Page.Locator(".portal-card > ul > li > a");
+        await Expect(links.First).ToBeVisibleAsync();
+
+        foreach (var link in await links.AllAsync())
+        {
+            if (interaction == "hover")
+            {
+                await link.HoverAsync();
+            }
+            else
+            {
+                await Page.Keyboard.PressAsync("Tab");
+                await link.FocusAsync();
+                await Expect(link).ToBeFocusedAsync();
+            }
+
+            await Expect(link).ToHaveCSSAsync("box-shadow", "none");
+        }
+    }
+
+    [Test]
+    [Arguments("rest")]
+    [Arguments("hover")]
+    [Arguments("focus")]
+    public async Task Index_Forced_Colors_Video_Icons_Use_System_Colors(string interaction)
+    {
+        await Page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+
+        var systemColors = await Page.EvaluateAsync<string[]>("""
+            () => {
+                const probe = document.createElement('span');
+                probe.style.forcedColorAdjust = 'none';
+                document.body.append(probe);
+                const colors = ['Canvas', 'LinkText'].map(color => {
+                    probe.style.color = color;
+                    return getComputedStyle(probe).color;
+                });
+                probe.remove();
+                return colors;
+            }
+            """);
+
+        for (var index = 0; index < 2; index++)
+        {
+            var button = GetYouTubePlayButton(index);
+            await Expect(button).ToBeVisibleAsync();
+
+            if (interaction == "hover")
+            {
+                await button.HoverAsync();
+            }
+            else if (interaction == "focus")
+            {
+                await Page.Keyboard.PressAsync("Tab");
+                await button.FocusAsync();
+                await Expect(button).ToBeFocusedAsync();
+            }
+
+            await Expect(button.Locator("svg > circle")).ToHaveCSSAsync("fill", systemColors[0]);
+            await Expect(button.Locator("svg > path")).ToHaveCSSAsync("fill", systemColors[1]);
+        }
+    }
+
     private static Regex YouTubeEmbedVideoIdPattern(string videoId)
     {
         return new Regex($"/{Regex.Escape(videoId)}(?:\\?|$)", RegexOptions.None, TimeSpan.FromSeconds(1));
@@ -318,6 +458,7 @@ internal sealed partial class IndexTests : TestBase
         var href = await Assert.That(await playButton.GetAttributeAsync("href")).IsNotNull();
         var videoId = YouTubeVideoIdRegex().Match(href).Groups[1].Value;
         await Assert.That(videoId).IsNotEmpty();
+
         return videoId;
     }
 
@@ -329,6 +470,6 @@ internal sealed partial class IndexTests : TestBase
 
     private ILocator GetYouTubePlayButton(int index)
     {
-        return Page.Locator(".youtube-thumbnail").Nth(index).GetByRole(AriaRole.Button, new() { Name = "Play YouTube video", Exact = true });
+        return Page.Locator(".youtube-thumbnail").Nth(index).GetByRole(AriaRole.Button);
     }
 }

@@ -5,7 +5,7 @@ namespace SmoothNanners.Web.Pages;
 /// <summary>
 /// A themed group of links with optional featured videos.
 /// </summary>
-/// <param name="HeadingIcon">The decorative icon beside the heading.</param>
+/// <param name="HeadingIcon">The decorative heading icon.</param>
 /// <param name="HeadingText">The card heading.</param>
 /// <param name="Accent">The accent color.</param>
 /// <param name="Links">The links in display order.</param>
@@ -18,29 +18,21 @@ public sealed record PortalCard(
     IReadOnlyList<string>? VideoIds = null);
 
 /// <summary>
-/// Defines the available accent colors for portal cards.
+/// The available portal accent colors.
 /// </summary>
 public enum PortalCardAccent
 {
-    /// <summary>
-    /// The tangerine accent.
-    /// </summary>
-    Tangerine,
-
-    /// <summary>
-    /// The purple accent.
-    /// </summary>
+    /// <summary>The purple accent.</summary>
     Purple,
 
-    /// <summary>
-    /// The yellow accent.
-    /// </summary>
-    Yellow,
-
-    /// <summary>
-    /// The cyan accent.
-    /// </summary>
+    /// <summary>The cyan accent.</summary>
     Cyan,
+
+    /// <summary>The tangerine accent.</summary>
+    Tangerine,
+
+    /// <summary>The amber accent.</summary>
+    Amber,
 }
 
 /// <summary>

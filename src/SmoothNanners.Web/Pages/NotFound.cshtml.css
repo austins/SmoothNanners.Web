@@ -12,14 +12,6 @@ h2 {
     font-variation-settings: "CASL" 1, "slnt" -7;
     line-height: 1;
     color: var(--tangerine);
-    text-shadow: 0 0 0.5em color-mix(in srgb, var(--tangerine) 55%, transparent);
-
-    /* Glows soften edges, which works against a request for more contrast. */
-    @media (prefers-contrast: more) {
-        & {
-            text-shadow: none;
-        }
-    }
 }
 
 p {
@@ -36,8 +28,7 @@ p {
     padding: calc(0.875rem - 2px) calc(1.5rem - 2px);
     border-radius: 1rem;
     background-color: var(--tangerine);
-    box-shadow: 0 0 1.25rem color-mix(in srgb, var(--tangerine) 55%, transparent);
-    color: var(--espresso);
+    color: var(--ink);
     font-weight: 800;
     font-variation-settings: "CASL" 1;
     text-decoration: none;
@@ -50,11 +41,5 @@ p {
 @media (hover: hover) {
     #not-found ::deep a:hover {
         background-color: var(--cream);
-    }
-}
-
-@media (prefers-contrast: more) {
-    #not-found ::deep a {
-        box-shadow: none;
     }
 }

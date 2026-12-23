@@ -1,38 +1,25 @@
 h3 {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-block-start: 1rem;
-    font-size: 1.125rem;
-    font-weight: 700;
-    font-variation-settings: "CASL" 1;
-    color: var(--sand);
-}
-
-h3 ::deep svg {
-    color: var(--accent);
-}
-
-/* Forced color mode keeps the author's color on SVG icons, which can vanish against the system background. */
-@media (forced-colors: active) {
-    h3 ::deep svg {
-        color: CanvasText;
-    }
+    margin-block-end: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
 }
 
 .youtube-embeds {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.25rem;
 }
 
 .youtube-thumbnail {
+    --play-background: var(--accent);
+    --play-highlight: var(--cream);
+    --play-foreground: var(--ink);
     position: relative;
     overflow: clip;
-    border: 2px solid var(--accent);
-    border-radius: 1rem;
-    background-color: var(--espresso-raised);
-    box-shadow: 0 0 1rem -0.125rem color-mix(in srgb, var(--accent) 50%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: 0.875rem;
+
+    background-color: var(--ink);
 
     & > img {
         inline-size: 100%;
@@ -45,20 +32,22 @@ h3 ::deep svg {
         position: absolute;
         inset: 0;
         display: grid;
-        place-items: center;
+        /* In the corner, clear of the titles in the middle and right of the thumbnails. */
+        place-items: end start;
+        padding: 0.75rem;
         border-radius: inherit;
 
         & > svg {
-            inline-size: 4rem;
-            block-size: 4rem;
-            filter: drop-shadow(0 0.25rem 0.75rem rgb(0 0 0 / 45%));
+            inline-size: 2.75rem;
+            block-size: 2.75rem;
 
             & > circle {
-                fill: var(--accent);
+                fill: var(--play-background);
+                transition: fill 150ms ease-out;
             }
 
             & > path {
-                fill: var(--espresso);
+                fill: var(--play-foreground);
             }
         }
     }
@@ -68,42 +57,67 @@ h3 ::deep svg {
         outline: 3px solid var(--cream);
         outline-offset: 3px;
 
-        & > img {
-            filter: brightness(85%);
-        }
-
         & > a > svg > circle {
-            fill: var(--cream);
+            fill: var(--play-highlight);
         }
     }
 
     @media (hover: hover) {
-        &:hover > img {
-            filter: brightness(85%);
-        }
-
         &:hover > a > svg > circle {
-            fill: var(--cream);
+            fill: var(--play-highlight);
         }
     }
 
-    @media (prefers-contrast: more) {
-        & {
-            box-shadow: none;
+    @media (prefers-reduced-motion: no-preference) {
+        & > img,
+        & > a > svg {
+            transition: scale 300ms ease-out;
+        }
+
+        &:has(> a:focus-visible) > img {
+            scale: 1.04;
+        }
+
+        &:has(> a:focus-visible) > a > svg {
+            scale: 1.12;
+        }
+
+        @media (hover: hover) {
+            &:hover > img {
+                scale: 1.04;
+            }
+
+            &:hover > a > svg {
+                scale: 1.12;
+            }
         }
     }
 }
 
 iframe {
     inline-size: 100%;
-    border: 2px solid var(--accent);
-    box-shadow: 0 0 1rem -0.125rem color-mix(in srgb, var(--accent) 50%, transparent);
-    border-radius: 1rem;
+    /* YouTube requires at least 200px of player height, even in a compact preview track. */
+    min-block-size: 12.5rem;
+    border: 0;
+    border-radius: 0.75rem;
     aspect-ratio: 16 / 9;
+}
 
-    @media (prefers-contrast: more) {
-        & {
-            box-shadow: none;
-        }
+@media (prefers-contrast: more) {
+    .youtube-thumbnail {
+        border-color: var(--accent);
+    }
+}
+
+@media (forced-colors: active) {
+    .youtube-thumbnail {
+        --play-background: Canvas;
+        --play-highlight: Canvas;
+        --play-foreground: LinkText;
+    }
+
+    .youtube-thumbnail > a > svg > circle {
+        stroke: LinkText;
+        stroke-width: 2;
     }
 }

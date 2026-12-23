@@ -137,9 +137,7 @@ internal sealed partial class IndexTests : TestBase
     {
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
-        var featuredHeading = Page.Locator("h3:has-text(\"Featured\")");
-        await Expect(featuredHeading).ToHaveCountAsync(1);
-        await Expect(featuredHeading).ToContainTextAsync("Featured", new() { UseInnerText = true });
+        await Expect(Page.Locator(".has-videos h3")).ToHaveTextAsync("Featured Videos", new() { UseInnerText = true });
     }
 
     [Test]

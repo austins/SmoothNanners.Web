@@ -7,7 +7,7 @@ h1 {
 .name {
     display: block;
     font-size: min(6.75rem, 100cqi / (var(--letters) * 0.62));
-    font-weight: 1000;
+    font-weight: 900;
     font-variation-settings: "MONO" 0, "CASL" 1, "slnt" -7;
     line-height: 0.82;
     letter-spacing: -0.015em;

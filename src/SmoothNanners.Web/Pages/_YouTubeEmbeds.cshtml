@@ -1,6 +1,6 @@
 @model (string Heading, IReadOnlyList<string> VideoIds)
 
-<h3>Featured</h3>
+<h3>Featured Videos</h3>
 
 <div class="youtube-embeds" x-data="{currentId: null}">
     @for (var i = 0; i < Model.VideoIds.Count; i++)

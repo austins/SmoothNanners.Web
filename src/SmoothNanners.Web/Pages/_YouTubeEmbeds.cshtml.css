@@ -1,7 +1,15 @@
 h3 {
     margin-block-end: 0.75rem;
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--accent);
+
+    @media (min-width: 52rem) {
+        & {
+            align-self: center;
+            margin-block-end: 0;
+        }
+    }
 }
 
 .youtube-embeds {

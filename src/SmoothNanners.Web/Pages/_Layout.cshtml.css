@@ -1,5 +1,13 @@
 header {
-    background-color: var(--rust);
+    --wave-height: clamp(1rem, 3vw, 2rem);
+    /* Overlap the wave by one pixel to avoid a seam at fractional zoom. */
+    background: linear-gradient(var(--rust), var(--rust)) top / 100% calc(100% - var(--wave-height) + 1px) no-repeat;
+
+    @media (prefers-contrast: no-preference) and (forced-colors: none) {
+        & {
+            filter: drop-shadow(0 0.25rem 0.5rem rgb(0 0 0 / 16%));
+        }
+    }
 }
 
 #masthead {
@@ -12,10 +20,9 @@ header {
 
 #wave {
     inline-size: 100%;
-    block-size: clamp(1rem, 3vw, 2rem);
-    fill: var(--ink);
-    /* Covers subpixel rounding at the join. */
-    margin-block-end: -1px;
+    block-size: var(--wave-height);
+    fill: var(--rust);
+    margin-block-start: -1px;
 
     @media (forced-colors: active) {
         & {

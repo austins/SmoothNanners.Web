@@ -66,6 +66,28 @@ body {
     color: var(--cream);
 }
 
+@media (prefers-contrast: no-preference) and (forced-colors: none) {
+    body:has(#sections) {
+        position: relative;
+        isolation: isolate;
+        background-image: url("/images/grain.svg");
+
+        /* Fade only the doodles: a translucent wash over dark ink produces visible bands. */
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: url("/images/doodles.svg") center top / 42rem auto;
+            --edge: calc(50% - var(--measure) / 2);
+            mask-image: linear-gradient(to right,
+                black calc(var(--edge) - 10rem),
+                #0004 var(--edge) calc(100% - var(--edge)),
+                black calc(100% - var(--edge) + 10rem));
+        }
+    }
+}
+
 ::selection {
     background-color: var(--tangerine);
     color: var(--ink);

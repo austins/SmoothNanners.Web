@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 672 560" fill="none"
+     stroke="#ffe0b8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+        <path id="banana" d="M-22 9Q8 17 14-15L13-20L18-21L19-15C30 9 6 33-22 12ZM-13 13Q10 20 17-6"/>
+        <path id="spark" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12Z"/>
+        <path id="code" d="M-11-9L-21 0L-11 9M11-9L21 0L11 9M5-16L-5 16"/>
+        <g id="cactus">
+            <path d="M-9 6V-12Q-9-23 0-23T9-12V6M0-23V-26M-7-19L-10-22M7-19L10-22M-9-2L-12-3M9-2L12-3"/>
+            <path d="M-3-13Q-3-20 0-23Q3-20 3-13M-3-7V6M3-7V6" stroke-width="1.5"/>
+            <path d="M-10-13H9M-10-13C-10-5-3-5-2-13ZM1-13C2-5 9-5 9-13Z" fill="#ffe0b8"/>
+            <rect x="-14" y="6" width="28" height="5" rx="1.5"/>
+            <path d="M-11 11L-9 22H9L11 11"/>
+        </g>
+        <g id="notes">
+            <path d="M-9 10V-12L16-17V5M-9-5L16-10"/>
+            <ellipse cx="-15" cy="10" rx="6" ry="4"/>
+            <ellipse cx="10" cy="5" rx="6" ry="4"/>
+        </g>
+        <g id="camera">
+            <path d="M-17-11H-9L-6-16H6L9-11H17Q21-11 21-7V11Q21 15 17 15H-17Q-21 15-21 11V-7Q-21-11-17-11ZM13-5H15"/>
+            <circle cy="2" r="8"/>
+        </g>
+        <path id="pad" d="M-12-13H12Q21-13 24 9Q25 21 13 10L9 6H-9L-13 10Q-25 21-24 9Q-21-13-12-13ZM-16-3H-6M-11-8V2M9-1V0M15-6V-5"/>
+    </defs>
+    <g opacity=".035">
+        <use href="#pad" transform="translate(64 66) rotate(-17)"/>
+        <use href="#spark" transform="translate(193 116) scale(.7)"/>
+        <use href="#banana" transform="translate(308 46) rotate(23)"/>
+        <use href="#code" transform="translate(480 104) rotate(12) scale(.8)"/>
+        <use href="#spark" transform="translate(612 42) rotate(12)"/>
+        <use href="#camera" transform="translate(138 222) rotate(14) scale(.85)"/>
+        <use href="#notes" transform="translate(342 187) rotate(-15)"/>
+        <use href="#spark" transform="translate(449 258)"/>
+        <use href="#banana" transform="translate(596 194) rotate(-26) scale(1.15)"/>
+        <use href="#cactus" transform="translate(39 355) rotate(-10) scale(.9)"/>
+        <use href="#code" transform="translate(251 311) rotate(-16)"/>
+        <use href="#pad" transform="translate(401 398) rotate(19) scale(.86)"/>
+        <use href="#camera" transform="translate(569 337) rotate(-13)"/>
+        <use href="#banana" transform="translate(163 461) rotate(42) scale(.84)"/>
+        <use href="#spark" transform="translate(299 484) rotate(-9)"/>
+        <use href="#notes" transform="translate(515 509) rotate(8) scale(.75)"/>
+        <use href="#spark" transform="translate(632 448) scale(.65)"/>
+    </g>
+</svg>

@@ -29,6 +29,8 @@ if (isSsg)
             new BinResource("/vendor/recursive/files/recursive-latin-full-normal.woff2") { OptimizationType = OptimizationType.None },
             new PageResource("/"),
             new BinResource("/images/avatar.webp") { OptimizationType = OptimizationType.None },
+            new BinResource("/images/grain.svg") { OptimizationType = OptimizationType.None },
+            new BinResource("/images/doodles.svg") { OptimizationType = OptimizationType.None },
             new PageResource("/notfound") { OutFile = "404.html" },
         ]));
 }

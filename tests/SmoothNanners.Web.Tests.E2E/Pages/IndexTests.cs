@@ -9,13 +9,17 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_Loads_Success()
     {
+        // Act
         var response = await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+
+        // Assert
         await Assert.That(response!.Status).IsEqualTo(StatusCodes.Status200OK);
     }
 
     [Test]
     public async Task Index_No_Console_Errors()
     {
+        // Arrange
         var indexPage = GetPath(Routes.Pages.Index.Get());
 
         var consoleErrors = new List<string>();
@@ -28,41 +32,51 @@ internal sealed partial class IndexTests : TestBase
             }
         };
 
+        // Act
         await Page.GotoAsync(indexPage);
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
+        // Assert
         await Assert.That(consoleErrors).IsEmpty();
     }
 
     [Test]
     public async Task Index_Title_Is_Correct()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         await Expect(Page).ToHaveTitleAsync(AppConstants.SiteName);
     }
 
     [Test]
     public async Task Index_Meta_Description_Is_Correct()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         await Expect(Page.Locator("meta[name=\"description\"]")).ToHaveAttributeAsync("content", AppConstants.SiteDescription);
     }
 
     [Test]
     public async Task Index_Meta_Color_Scheme_Is_Dark()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         await Expect(Page.Locator("meta[name=\"color-scheme\"]")).ToHaveAttributeAsync("content", "dark");
     }
 
     [Test]
     public async Task Index_Bio_Section_Renders()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         var bio = Page.Locator("#bio");
         await Expect(bio).ToHaveCountAsync(1);
         await Expect(bio.Locator("img")).ToBeVisibleAsync();
@@ -71,8 +85,10 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_Avatar_Image_Loading_Attributes()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         var img = Page.Locator("#bio img");
 
         await Expect(img).ToHaveAttributeAsync("src", new Regex(@"avatar\.webp"));
@@ -85,8 +101,10 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_Portal_Cards_Render()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         var cards = Page.Locator(".portal-card");
         await Expect(cards).ToHaveCountAsync(4);
     }
@@ -94,8 +112,10 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_Portal_Cards_Use_Explicit_Accents_And_Video_Layout()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         await Expect(Page.Locator(".portal-card.purple > h2")).ToHaveTextAsync("Gaming");
         await Expect(Page.Locator(".portal-card.cyan > h2")).ToHaveTextAsync("Programming");
         await Expect(Page.Locator(".portal-card.tangerine > h2")).ToHaveTextAsync("Socials");
@@ -107,8 +127,10 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_Portal_Links_Have_Correct_Attributes()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         var links = Page.Locator(".portal-card > ul > li > a");
         await Expect(links.First).ToBeAttachedAsync();
 
@@ -135,16 +157,20 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_YouTube_Embeds_With_JS_Shows_Featured_Heading()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         await Expect(Page.Locator(".has-videos h3")).ToHaveTextAsync("Featured Videos", new() { UseInnerText = true });
     }
 
     [Test]
     public async Task Index_YouTube_Embeds_With_JS_Thumbnails_Display()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         var thumbnails = Page.Locator(".youtube-thumbnail");
         await Expect(thumbnails).ToHaveCountAsync(2);
     }
@@ -153,8 +179,10 @@ internal sealed partial class IndexTests : TestBase
     [Property(DisableJavaScript, "true")]
     public async Task Index_YouTube_Embeds_No_JS_Thumbnails_Visible_No_Iframes()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         var thumbnails = Page.Locator(".youtube-thumbnail");
         await Expect(thumbnails).ToHaveCountAsync(2);
 
@@ -174,14 +202,17 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_YouTube_Embeds_With_JS_Space_Activates_Button_Role()
     {
+        // Arrange
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
         var firstPlayButton = Page.Locator(".youtube-thumbnail a").First;
         await Expect(firstPlayButton).ToHaveAttributeAsync("role", "button");
 
+        // Act
         await firstPlayButton.FocusAsync();
         await Page.Keyboard.PressAsync("Space");
 
+        // Assert
         var iframe = Page.Locator(".youtube-embeds iframe");
         await Expect(iframe).ToBeVisibleAsync();
         await Expect(iframe).ToHaveCountAsync(1);
@@ -190,13 +221,16 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_YouTube_Embeds_With_JS_Click_First_Video_Shows_Iframe()
     {
+        // Arrange
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
         var firstPlayButton = GetYouTubePlayButton(0);
         var firstVideoId = await GetYouTubeVideoIdAsync(firstPlayButton);
 
+        // Act
         await firstPlayButton.ClickAsync();
 
+        // Assert
         var iframe = Page.Locator(".youtube-embeds iframe");
         await Expect(iframe).ToHaveAttributeAsync("src", YouTubeEmbedVideoIdPattern(firstVideoId));
         await Expect(iframe).ToBeVisibleAsync();
@@ -206,6 +240,7 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_YouTube_Embeds_With_JS_Click_Switches_Iframes()
     {
+        // Arrange
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
         var firstPlayButton = GetYouTubePlayButton(0);
@@ -214,11 +249,17 @@ internal sealed partial class IndexTests : TestBase
         var secondVideoId = await GetYouTubeVideoIdAsync(secondPlayButton);
         var iframe = Page.Locator(".youtube-embeds iframe");
 
+        // Act
         await firstPlayButton.ClickAsync();
+
+        // Assert
         await Expect(iframe).ToHaveAttributeAsync("src", YouTubeEmbedVideoIdPattern(firstVideoId));
         await Expect(iframe).ToBeVisibleAsync();
 
+        // Act
         await secondPlayButton.ClickAsync();
+
+        // Assert
         await Expect(iframe).ToHaveAttributeAsync("src", YouTubeEmbedVideoIdPattern(secondVideoId));
         await Expect(iframe).ToBeVisibleAsync();
     }
@@ -226,6 +267,7 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_YouTube_Embeds_With_JS_Only_One_Iframe_Shown_At_Once()
     {
+        // Arrange
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
         var firstPlayButton = GetYouTubePlayButton(0);
@@ -233,11 +275,17 @@ internal sealed partial class IndexTests : TestBase
         var secondVideoId = await GetYouTubeVideoIdAsync(secondPlayButton);
         var iframe = Page.Locator(".youtube-embeds iframe");
 
+        // Act
         await firstPlayButton.ClickAsync();
+
+        // Assert
         await Expect(iframe).ToBeVisibleAsync();
         await Expect(iframe).ToHaveCountAsync(1);
 
+        // Act
         await secondPlayButton.ClickAsync();
+
+        // Assert
         await Expect(iframe).ToHaveAttributeAsync("src", YouTubeEmbedVideoIdPattern(secondVideoId));
         await Expect(iframe).ToBeVisibleAsync();
         await Expect(iframe).ToHaveCountAsync(1);
@@ -246,6 +294,7 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_Youtube_Embeds_Click_Second_Video_Hides_First_Iframe()
     {
+        // Arrange
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
         var firstPlayButton = GetYouTubePlayButton(0);
@@ -254,12 +303,18 @@ internal sealed partial class IndexTests : TestBase
         var secondVideoId = await GetYouTubeVideoIdAsync(secondPlayButton);
         var iframe = Page.Locator(".youtube-embeds iframe");
 
+        // Act
         await firstPlayButton.ClickAsync();
+
+        // Assert
         await Expect(iframe).ToHaveAttributeAsync("src", YouTubeEmbedVideoIdPattern(firstVideoId));
         await Expect(iframe).ToBeVisibleAsync();
         await Expect(iframe).ToHaveCountAsync(1);
 
+        // Act
         await secondPlayButton.ClickAsync();
+
+        // Assert
         await Expect(iframe).ToHaveAttributeAsync("src", YouTubeEmbedVideoIdPattern(secondVideoId));
         await Expect(iframe).ToBeVisibleAsync();
         await Expect(iframe).ToHaveCountAsync(1);
@@ -268,8 +323,10 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_Portal_Cards_Links_Are_List_Items()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         foreach (var card in await Page.Locator(".portal-card").AllAsync())
         {
             var listItems = card.Locator("> ul > li");
@@ -286,8 +343,10 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_YouTube_Links_Have_Distinct_Accessible_Names_With_Card_Heading()
     {
+        // Act
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Assert
         var links = Page.Locator(".portal-card a[href^=\"https://www.youtube.com/channel/\"]");
         await Expect(links).ToHaveCountAsync(3);
 
@@ -305,22 +364,28 @@ internal sealed partial class IndexTests : TestBase
     [Test]
     public async Task Index_YouTube_Embeds_With_JS_Click_Moves_Focus_To_Iframe()
     {
+        // Arrange
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Act
         await GetYouTubePlayButton(0).ClickAsync();
         var iframe = Page.Locator(".youtube-embeds iframe");
 
+        // Assert
         await Expect(iframe).ToBeFocusedAsync();
     }
 
     [Test]
     public async Task Index_YouTube_Embeds_With_JS_Click_Iframe_Uses_Nocookie_Domain()
     {
+        // Arrange
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
+        // Act
         await GetYouTubePlayButton(0).ClickAsync();
         var iframe = Page.Locator(".youtube-embeds iframe");
 
+        // Assert
         await Expect(iframe).ToBeVisibleAsync();
         await Expect(iframe).ToHaveAttributeAsync("src", YouTubeNocookieSourceRegex());
     }
@@ -330,12 +395,16 @@ internal sealed partial class IndexTests : TestBase
     [Arguments("Music video 2")]
     public async Task Index_YouTube_Embeds_With_JS_Have_Distinct_Names_And_Iframe_Titles(string title)
     {
+        // Arrange
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
         var playButton = Page.GetByRole(AriaRole.Button, new() { Name = $"Play {title} on YouTube", Exact = true });
         await Expect(playButton).ToHaveCountAsync(1);
+
+        // Act
         await playButton.ClickAsync();
 
+        // Assert
         var iframe = Page.Locator(".youtube-embeds iframe");
         await Expect(iframe).ToBeVisibleAsync();
         await Expect(iframe).ToHaveAttributeAsync("title", title);
@@ -346,9 +415,14 @@ internal sealed partial class IndexTests : TestBase
     [Arguments(832)]
     public async Task Index_Enlarged_Root_Font_Has_No_Horizontal_Overflow(int width)
     {
+        // Arrange
         await Page.SetViewportSizeAsync(width, 1000);
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+
+        // Act
         await Page.AddStyleTagAsync(new() { Content = "html { font-size: 32px !important; }" });
+
+        // Assert
         await Expect(Page.Locator("html")).ToHaveCSSAsync("font-size", "32px");
 
         var scrollWidth = await Page.EvaluateAsync<int>("document.documentElement.scrollWidth");
@@ -361,12 +435,16 @@ internal sealed partial class IndexTests : TestBase
     [Arguments(1440)]
     public async Task Index_Active_YouTube_Iframes_Meet_Minimum_Dimensions(int width)
     {
+        // Arrange
         await Page.SetViewportSizeAsync(width, 1000);
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
         for (var index = 0; index < 2; index++)
         {
+            // Act
             await GetYouTubePlayButton(index).ClickAsync();
+
+            // Assert
             var iframe = Page.Locator(".youtube-embeds iframe");
             await Expect(iframe).ToBeVisibleAsync();
             var bounds = await Assert.That(await iframe.BoundingBoxAsync()).IsNotNull();
@@ -376,10 +454,31 @@ internal sealed partial class IndexTests : TestBase
     }
 
     [Test]
+    [Arguments(Contrast.More, ForcedColors.None)]
+    [Arguments(Contrast.NoPreference, ForcedColors.Active)]
+    public async Task Index_Contrast_Preferences_Disable_Background_Images_And_Header_Shadow(
+        Contrast contrast,
+        ForcedColors forcedColors)
+    {
+        // Arrange
+        await Page.EmulateMediaAsync(new() { Contrast = contrast, ForcedColors = forcedColors });
+
+        // Act
+        await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
+
+        // Assert
+        await Expect(Page.Locator("body")).ToHaveCSSAsync("background-image", "none");
+        var beforeBackground = await Page.EvaluateAsync<string>("getComputedStyle(document.body, '::before').backgroundImage");
+        await Assert.That(beforeBackground).IsEqualTo("none");
+        await Expect(Page.GetByRole(AriaRole.Banner)).ToHaveCSSAsync("filter", "none");
+    }
+
+    [Test]
     [Arguments("hover")]
     [Arguments("focus")]
     public async Task Index_High_Contrast_Portal_Links_Have_No_Glow(string interaction)
     {
+        // Arrange
         await Page.EmulateMediaAsync(new() { Contrast = Contrast.More });
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
         var links = Page.Locator(".portal-card > ul > li > a");
@@ -387,6 +486,7 @@ internal sealed partial class IndexTests : TestBase
 
         foreach (var link in await links.AllAsync())
         {
+            // Act
             if (interaction == "hover")
             {
                 await link.HoverAsync();
@@ -398,6 +498,7 @@ internal sealed partial class IndexTests : TestBase
                 await Expect(link).ToBeFocusedAsync();
             }
 
+            // Assert
             await Expect(link).ToHaveCSSAsync("box-shadow", "none");
         }
     }
@@ -408,6 +509,7 @@ internal sealed partial class IndexTests : TestBase
     [Arguments("focus")]
     public async Task Index_Forced_Colors_Video_Icons_Use_System_Colors(string interaction)
     {
+        // Arrange
         await Page.EmulateMediaAsync(new() { ForcedColors = ForcedColors.Active });
         await Page.GotoAsync(GetPath(Routes.Pages.Index.Get()));
 
@@ -430,6 +532,7 @@ internal sealed partial class IndexTests : TestBase
             var button = GetYouTubePlayButton(index);
             await Expect(button).ToBeVisibleAsync();
 
+            // Act
             if (interaction == "hover")
             {
                 await button.HoverAsync();
@@ -441,6 +544,7 @@ internal sealed partial class IndexTests : TestBase
                 await Expect(button).ToBeFocusedAsync();
             }
 
+            // Assert
             await Expect(button.Locator("svg > circle")).ToHaveCSSAsync("fill", systemColors[0]);
             await Expect(button.Locator("svg > path")).ToHaveCSSAsync("fill", systemColors[1]);
         }

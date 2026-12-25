@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
     <ItemGroup>
         <PackageReference Include="AspNetStatic" Version="0.28.0"/>
-        <PackageReference Include="AustinS.TypedPartials" Version="1.0.0">
+        <PackageReference Include="AustinS.TypedPartials" Version="1.1.0">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
